@@ -168,13 +168,15 @@ def lookup(catalog: Catalog, req: Requirements, names: list[str]) -> dict:
 
 
 def compare(catalog: Catalog, req: Requirements, names: list[str]) -> dict:
-    """Lookup plus the best setup per metric (ties go to the first)."""
+    """Lookup plus the best setup per metric among those meeting the limits (ties go to the first)."""
     out = lookup(catalog, req, names)
     table = out["table"]
     table["title"] = "Compare " + table["title"]
     best = {}
+    # only setups that meet every limit can be "best"; if none do, compare them all
+    pool = [r for r in table["rows"] if r["passed"] == "yes"] or table["rows"]
     for key, better in BETTER.items():
-        known = [r for r in table["rows"] if isinstance(r.get(key), (int, float))]
+        known = [r for r in pool if isinstance(r.get(key), (int, float))]
         if len(known) > 1:
             pick = (min if better == "min" else max)(known, key=lambda r: r[key])
             best[key] = pick["setup_id"]

@@ -249,3 +249,16 @@ def test_sweep_values_outside_allowed_inputs_are_rejected(spec):
     with pytest.raises(ValueError, match="outside"):
         sweep(TEST_CAT, REQ, spec, ["TEST"])
 
+
+
+def test_compare_best_only_counts_setups_that_meet_limits():
+    big = build_setup("BIG KV50", "big", prop='P 30x10"')
+    big.curve = dict(big.curve, thrust_g=big.curve["thrust_g"] * 4)          # lowest tested 4000 g > 3000 g hover
+    cat = build_catalog(big, MN801)
+    table = compare(cat, REQ.model_copy(update={"min_thrust_to_weight": None}), ["BIG", "MN801S"])["table"]
+    assert table["best"].get("thrust_to_weight") != big.setup_id          # BIG has higher T/W but fails
+
+
+def test_compare_best_falls_back_to_all_rows_when_none_pass():
+    table = compare(CAT, REQ.model_copy(update={"cells_allowed": [6]}), ["MN801S", "U11 II KV90"])["table"]
+    assert table["best"]["hover_current_a"] == MN801.setup_id

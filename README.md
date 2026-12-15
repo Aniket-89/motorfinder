@@ -66,6 +66,23 @@ other question types open a results panel above it with **Download Excel** / **C
 - **Synthetic test motors are hidden by default.**
 - Excel files include an **About** sheet with every input, the notes and which columns are estimates.
 
+## Using it from Claude (Cowork or Claude Code) on another machine
+
+Claude can drive the calculator directly, with no web server and no OpenRouter key. `cli.py` runs a
+question and prints Markdown, and `CLAUDE.md` tells Claude how to use it and what never to do (no
+calculating by hand, no extrapolating, no guessed motor names).
+
+Make a bundle of only what's needed. It comes from git, so `.env` and its API key are never included:
+```powershell
+git archive -o uav_rag_cowork.zip HEAD app/__init__.py app/config.py app/data.py app/schema.py app/engine.py app/analysis.py app/export.py data cli.py CLAUDE.md requirements-core.txt tests
+```
+On the other machine: unzip, then follow **Setup** in `CLAUDE.md` (Python 3.11+, a virtual
+environment, `pip install -r requirements-core.txt`). Then ask Claude in that folder, e.g.
+"compare the MN801S and U11 II on a 20 kg octo at 3000 m and save it as Excel".
+
+The bundle's `tests` folder includes the web API tests, which need the full app. On the other
+machine, run `python -m pytest tests -q --ignore=tests/test_api.py`.
+
 ## What the engine does
 
 For each setup (one motor, one prop, one cell count, a throttle sweep):
