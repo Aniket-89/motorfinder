@@ -212,3 +212,29 @@ def test_dry_mode_prop_note_is_single(catalog):
 def test_altitude_cooling_note(catalog):
     res = select(catalog, Requirements(mass_kg=10, altitude_m=2500))
     assert any("weaker cooling" in n for n in res["notes"])
+
+
+# --- keyword reader: temperature and density altitude ---
+
+@pytest.mark.parametrize("text,temp", [
+    ("quad 8kg at 30 °C", 30), ("hot weather around 35 degrees", 35), ("ambient 40c, hexa", 40),
+    ("-10 C winter ops", -10), ("we fly at 3500 m in hot weather around 30 degrees, quad 8kg, 12s", 30),
+])
+def test_rules_read_temperature(text, temp):
+    assert parse_with_rules(text)[0]["ambient_temp_c"] == temp
+
+
+@pytest.mark.parametrize("text", ["hexa 12s 40a esc", "frame fits 22 inch props", "quad 10 kg"])
+def test_rules_no_false_temperature(text):
+    assert "ambient_temp_c" not in parse_with_rules(text)[0]
+
+
+def test_rules_density_altitude():
+    out, notes = parse_with_rules("density altitude 2000 m, quad 6 kg")
+    assert out["altitude_m"] == 2000 and out["ambient_temp_c"] == pytest.approx(2.0)
+    assert any("density altitude" in n for n in notes)
+
+
+def test_rules_density_altitude_explicit_temp_wins():
+    out, _ = parse_with_rules("density altitude 2000 m at 25 °C, quad 6 kg")
+    assert out["ambient_temp_c"] == 25

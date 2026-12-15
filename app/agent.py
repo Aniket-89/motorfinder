@@ -11,6 +11,7 @@ import re
 from pydantic import ValidationError
 
 from .config import Config
+from .engine import isa_temp_c
 from .schema import Requirements
 
 # Parameters the UI controls directly; keeping them out keeps the tool schema small for local models
@@ -29,6 +30,8 @@ Conventions:
   Several goals or unclear -> objective=weighted.
 - "12S" -> cells_allowed=[12]. "ESC 40A" -> max_peak_current_a=40. "frame fits 22 inch props" -> max_prop_diameter_in=22.
 - "weighs 6 kg without motors" -> mass_mode="dry".
+- "30 degrees", "30 °C", "hot weather around 30" -> ambient_temp_c=30. altitude_m is the site elevation.
+- "density altitude X m" -> altitude_m=X and ambient_temp_c = 15 - 6.5*X/1000 (ISA), unless a temperature is also stated.
 List every interpretation you made in `assumptions`."""
 
 
@@ -171,6 +174,17 @@ def parse_with_rules(text: str) -> tuple[dict, list[str]]:
     m = re.search(r"(?:altitude|elevation)[^0-9]{0,12}" + _NUM + r"\s*m\b|" + _NUM + r"\s*m\s*(?:altitude|elevation|asl|amsl)", t)
     if m:
         out["altitude_m"] = float(m.group(1) or m.group(2))
+    m = re.search(r"(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:°\s*c|deg(?:ree)?s?|celsius|c)\b", t)
+    if m:
+        out["ambient_temp_c"] = float(m.group(1))
+    m = re.search(r"density[- ]altitude[^0-9]{0,12}" + _NUM, t)
+    if m:
+        alt = float(m.group(1))
+        out["altitude_m"] = alt
+        if "ambient_temp_c" not in out:
+            out["ambient_temp_c"] = round(isa_temp_c(alt), 1)
+            notes.append(f"density altitude {alt:g} m read as {alt:g} m elevation at the ISA temperature "
+                         f"{out['ambient_temp_c']:g} °C")
 
     if re.search(r"low(est)?[- ]?(amp|current)|less (amp|current)|min(imum)? (amp|current)", t):
         out["objective"] = "min_hover_current"
