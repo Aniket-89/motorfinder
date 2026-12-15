@@ -59,3 +59,31 @@ def test_csv_header_and_rows():
     rows = list(csv.reader(io.StringIO(to_csv(TABLE))))
     assert rows[0] == [header_label(c) for c in TABLE["columns"]]
     assert rows[1] == ["U11II KV120", "12.5", "", "out of range"]
+
+
+EVIL = {
+    "title": "=HYPERLINK(\"http://x\")",
+    "columns": [{"key": "model", "label": "@SUM(A1)", "unit": None, "estimated": False},
+                {"key": "v", "label": "Value", "unit": None, "estimated": False}],
+    "rows": [{"model": "=cmd|' /C calc'!A0", "v": -3.5}, {"model": "+1+1", "v": "-2+3"}],
+    "notes": ["-note"],
+    "inputs": {"=key": "\tvalue"},
+}
+
+
+def test_xlsx_text_is_never_a_formula():
+    wb = openpyxl.load_workbook(io.BytesIO(to_xlsx(EVIL)))
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            for c in row:
+                assert c.data_type != "f", (ws.title, c.coordinate, c.value)
+                if isinstance(c.value, str):
+                    assert c.value[0] not in "=+-@\t\r", (ws.title, c.coordinate, c.value)
+    assert wb["Results"]["B2"].value == -3.5            # real numbers stay numbers
+
+
+def test_csv_text_is_never_a_formula():
+    rows = list(csv.reader(io.StringIO(to_csv(EVIL))))
+    assert rows[1][0] == "'=cmd|' /C calc'!A0" and rows[1][1] == "-3.5"
+    assert rows[2] == ["'+1+1", "'-2+3"]
+    assert rows[0][0] == "'@SUM(A1)"

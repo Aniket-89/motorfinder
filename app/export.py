@@ -22,19 +22,29 @@ def header_label(col: dict) -> str:
     return label
 
 
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def _safe(value):
+    """Text that Excel would run as a formula gets a leading quote; numbers pass through."""
+    if isinstance(value, str) and value.startswith(_FORMULA_START):
+        return "'" + value
+    return value
+
+
 def _cell(value):
     if isinstance(value, (list, tuple)):
-        return ", ".join(str(v) for v in value)
-    if isinstance(value, dict):
-        return "; ".join(f"{k}={v}" for k, v in value.items())
-    return value
+        value = ", ".join(str(v) for v in value)
+    elif isinstance(value, dict):
+        value = "; ".join(f"{k}={v}" for k, v in value.items())
+    return _safe(value)
 
 
 def to_xlsx(table: dict) -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = "Results"
-    headers = [header_label(c) for c in table["columns"]]
+    headers = [_safe(header_label(c)) for c in table["columns"]]
     ws.append(headers)
     for cell in ws[1]:
         cell.font = Font(bold=True)
@@ -46,22 +56,22 @@ def to_xlsx(table: dict) -> bytes:
 
     about = wb.create_sheet("About")
     bold = Font(bold=True)
-    about.append([table["title"]])
+    about.append([_safe(table["title"])])
     about["A1"].font = bold
     about.append([])
     estimated = [header_label(c) for c in table["columns"] if c.get("estimated")]
-    about.append(["Estimated columns", ", ".join(estimated) if estimated else "none"])
+    about.append(["Estimated columns", _safe(", ".join(estimated)) if estimated else "none"])
     about.append(["Data", "Interpolated from measured thrust-stand curves; never extrapolated"])
     about.append([])
     about.append(["Notes"])
     about.cell(about.max_row, 1).font = bold
     for note in table["notes"]:
-        about.append([note])
+        about.append([_safe(note)])
     about.append([])
     about.append(["Inputs"])
     about.cell(about.max_row, 1).font = bold
     for key, value in table["inputs"].items():
-        about.append([key, _cell(value)])
+        about.append([_safe(str(key)), _cell(value)])
     about.column_dimensions["A"].width = 32
     about.column_dimensions["B"].width = 60
 
@@ -73,7 +83,7 @@ def to_xlsx(table: dict) -> bytes:
 def to_csv(table: dict) -> str:
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator="\n")
-    w.writerow([header_label(c) for c in table["columns"]])
+    w.writerow([_safe(header_label(c)) for c in table["columns"]])
     for row in table["rows"]:
         w.writerow(["" if row.get(c["key"]) is None else _cell(row.get(c["key"])) for c in table["columns"]])
     return buf.getvalue()
