@@ -74,14 +74,13 @@ calculating by hand, no extrapolating, no guessed motor names).
 
 Make a bundle of only what's needed. It comes from git, so `.env` and its API key are never included:
 ```powershell
-git archive -o uav_rag_cowork.zip HEAD app/__init__.py app/config.py app/data.py app/schema.py app/engine.py app/analysis.py app/export.py data cli.py CLAUDE.md requirements-core.txt tests
+git archive -o uav_rag_cowork.zip HEAD app/__init__.py app/config.py app/data.py app/schema.py app/engine.py app/analysis.py app/export.py data cli.py CLAUDE.md requirements-core.txt tests/conftest.py tests/test_analysis.py tests/test_export.py tests/test_cli.py
 ```
 On the other machine: unzip, then follow **Setup** in `CLAUDE.md` (Python 3.11+, a virtual
 environment, `pip install -r requirements-core.txt`). Then ask Claude in that folder, e.g.
 "compare the MN801S and U11 II on a 20 kg octo at 3000 m and save it as Excel".
 
-The bundle's `tests` folder includes the web API tests, which need the full app. On the other
-machine, run `python -m pytest tests -q --ignore=tests/test_api.py`.
+The bundle carries the calculator's tests only (the web app, sentence reader and importer stay here).
 
 ## What the engine does
 
