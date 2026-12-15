@@ -11,6 +11,7 @@ import difflib
 import re
 
 import numpy as np
+from pydantic import ValidationError
 
 from .data import Catalog, Setup
 from .engine import air_density_ratio, evaluate_setup, select
@@ -130,6 +131,23 @@ def _named(catalog: Catalog, names: list[str]) -> tuple[list[Setup], dict, list[
     return res["matched"], res, notes
 
 
+def _mass_gap(e: dict, req: Requirements) -> str:
+    """Dry mode only: which propulsion masses are missing from this setup's take-off weight."""
+    if req.mass_mode != "dry":
+        return ""
+    gaps = [name for name, missing in (("motor mass", e["motor_mass_g"] is None),
+                                       ("prop mass", e["prop_mass_source"] == "unknown")) if missing]
+    return f"{' and '.join(gaps)} not included" if gaps else ""
+
+
+def _mass_gap_note(evals: list[dict], req: Requirements, what: str) -> list[str]:
+    n = sum(bool(_mass_gap(e, req)) for e in evals)
+    if not n:
+        return []
+    return [f"masses missing for {n} setup(s) (see each row): take-off weight is undercounted, so {what}; "
+            f"set prop_mass_g if you know the prop mass"]
+
+
 def _table(title: str, columns: list[dict], rows: list[dict], notes: list[str], inputs: dict) -> dict:
     return {"title": title, "columns": columns, "rows": rows, "notes": notes, "inputs": inputs}
 
@@ -140,7 +158,9 @@ def lookup(catalog: Catalog, req: Requirements, names: list[str]) -> dict:
     """Named setups at the given conditions, shown whether or not they meet the limits."""
     setups, res, notes = _named(catalog, names)
     sigma = _sigma(req)
-    rows = [_row(evaluate_setup(s, req, sigma)) for s in setups]
+    evals = [evaluate_setup(s, req, sigma) for s in setups]
+    rows = [_row(e) for e in evals]
+    notes += _mass_gap_note(evals, req, "hover throttle, current and power read low")
     title = f"{', '.join(names)} at {_conditions_note(req)}"
     table = _table(title, IDENTITY_COLUMNS + METRIC_COLUMNS + STATUS_COLUMNS, rows, notes,
                    {**req.model_dump(), "motors": names})
@@ -168,13 +188,20 @@ MAX_SWEEP_VALUES = 25
 _SWEEP_UNITS = {"altitude_m": "m", "ambient_temp_c": "°C", "mass_kg": "kg"}
 
 
-def _sweep_values(spec: SweepSpec) -> list[float]:
+def _sweep_values(spec: SweepSpec, req: Requirements) -> list[float]:
     if spec.stop < spec.start:
         raise ValueError("sweep stop must not be below start")
     count = int(np.floor((spec.stop - spec.start) / spec.step + 1e-9)) + 1
     if count > MAX_SWEEP_VALUES:
         raise ValueError(f"sweep has {count} values; the limit is {MAX_SWEEP_VALUES}. Use a larger step.")
-    return [round(spec.start + i * spec.step, 6) for i in range(count)]
+    values = [round(spec.start + i * spec.step, 6) for i in range(count)]
+    for v in values:
+        try:
+            Requirements.model_validate({**req.model_dump(), spec.variable: v})
+        except ValidationError as e:
+            raise ValueError(f"{v:g} {_SWEEP_UNITS[spec.variable]} is outside the allowed range for "
+                             f"{spec.variable}: {e.errors()[0]['msg'].lower()}") from None
+    return values
 
 
 def _analysis_setups(catalog: Catalog, req: Requirements, names: list[str] | None, top_n: int):
@@ -195,7 +222,7 @@ def sweep(catalog: Catalog, req: Requirements, spec: SweepSpec, names: list[str]
     bad = [m for m in spec.metrics if m not in known]
     if bad:
         raise ValueError(f"unknown sweep metrics {bad}; choose from {list(known)}")
-    values = _sweep_values(spec)
+    values = _sweep_values(spec, req)
     setups, res, notes = _analysis_setups(catalog, req, names, top_n)
     unit = _SWEEP_UNITS[spec.variable]
 
@@ -212,8 +239,10 @@ def sweep(catalog: Catalog, req: Requirements, spec: SweepSpec, names: list[str]
         sigma = _sigma(r)
         if spec.variable != "mass_kg":
             notes.append(f"{v:g} {unit}: air density {sigma:.3f}× sea level")
-        for row, s in zip(rows, setups):
-            e = evaluate_setup(s, r, sigma)
+        evals = [evaluate_setup(s, r, sigma) for s in setups]
+        if v == values[0]:
+            notes += _mass_gap_note(evals, r, "hover throttle, current and power read low")
+        for row, e in zip(rows, evals):
             in_range = e["hover_throttle_pct"] is not None
             for m in spec.metrics:
                 row[f"{m}@{v:g}"] = OUT_OF_RANGE if (m in _HOVER_METRICS and not in_range) else e.get(m)
@@ -271,7 +300,10 @@ def max_payload(catalog: Catalog, req: Requirements, names: list[str] | None, to
         e = evaluate_setup(s, req.model_copy(update={"mass_kg": max(auw, 1e-3), "mass_mode": "auw"}), sigma)
         detail = limit["message"] if limit else "full thrust of the tested curve"
         payload = None
-        if req.mass_mode == "dry":
+        gap = _mass_gap(evaluate_setup(s, req, sigma), req)
+        if req.mass_mode == "dry" and "motor mass" in gap:
+            pass        # without the motor mass the payload can't be worked out at all
+        elif req.mass_mode == "dry":
             payload = auw - req.mass_kg - e["propulsion_mass_g"] / 1000
             if payload <= 0:
                 detail = (f"cannot lift its own dry mass and propulsion "
@@ -282,15 +314,21 @@ def max_payload(catalog: Catalog, req: Requirements, names: list[str] | None, to
         rows.append({"setup_id": s.setup_id, "model": s.motor["model"], "prop": s.prop, "cells": s.cells,
                      "max_auw_kg": round(auw, 2), "payload_kg": payload,
                      "hover_throttle_pct": e["hover_throttle_pct"], "hover_current_a": e["hover_current_a"],
+                     "missing_mass": gap,
                      "limited_by": limit["code"] if limit else "above_range",
                      "limit_detail": detail,
                      "other_limits": "; ".join(r["message"] for r in e["reasons"]
                                                if r["code"] not in _WEIGHT_LIMITS)})
+    gaps = [r["missing_mass"] for r in rows if r["missing_mass"]]
+    if gaps:
+        notes.append(f"payload is overstated for {len(gaps)} setup(s) whose prop mass is unknown, and blank where the "
+                     f"motor mass is unknown; set prop_mass_g if you know the prop mass")
     if req.mass_mode != "dry":
         notes.append("give the weight without motors and props (mass entered is 'dry') to get payload")
     columns = IDENTITY_COLUMNS + [
         {"key": "max_auw_kg", "label": "Max take-off weight", "unit": "kg", "estimated": False},
         {"key": "payload_kg", "label": "Payload", "unit": "kg", "estimated": False},
+        {"key": "missing_mass", "label": "Masses not included", "unit": None, "estimated": False},
         {"key": "hover_throttle_pct", "label": "Hover throttle at max", "unit": "%", "estimated": False},
         {"key": "hover_current_a", "label": "Hover current at max", "unit": "A", "estimated": False},
         {"key": "limited_by", "label": "Limited by", "unit": None, "estimated": False},

@@ -250,3 +250,20 @@ def test_rules_motor_temperature_limit_is_not_air_temperature(text):
 
 def test_rules_density_altitude_keeps_two_decimals():
     assert parse_with_rules("density altitude 2500 m")[0]["ambient_temp_c"] == pytest.approx(-1.25)
+
+
+# --- final review: temperature reading ---
+@pytest.mark.parametrize("text,ambient,max_temp", [
+    ("max take-off weight at 40 C for MN1005", 40, None),
+    ("quad 10 kg, ambient 35 C, max motor temperature 100 C", 35, 100),
+    ("hover under 60%, 35 C", 35, None),
+    ("hexa 18 kg, motors must stay below 80 C, ambient 40 C", 40, 80),
+    ("6s 22000mah 25c lipo, quad 3 kg", None, None),
+    ("12s 16000mah 50c battery, hexa 12 kg", None, None),
+    ("-10 C winter ops", -10, None),
+    ("max 85 °C motor temp", None, 85),
+])
+def test_rules_temperature_goes_to_the_right_field(text, ambient, max_temp):
+    out = parse_with_rules(text)[0]
+    assert out.get("ambient_temp_c") == ambient
+    assert out.get("max_temp_c") == max_temp

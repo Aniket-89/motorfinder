@@ -202,3 +202,50 @@ def test_sweep_title_leaves_out_the_swept_input():
     assert title.startswith("Altitude 0 to 3000 m") and " 0 m," not in title and "15 °C" in title
     title = sweep(TEST_CAT, REQ, SweepSpec(variable="mass_kg", start=8, stop=12, step=4), ["TEST"])["table"]["title"]
     assert title.startswith("Weight 8 to 12 kg") and "12 kg," not in title
+
+
+# --- final review fixes ---
+
+def _no_prop_mass(setup):
+    setup.prop_mass_g = float("nan")
+    return setup
+
+
+def test_dry_payload_flags_missing_prop_mass():
+    cat = build_catalog(_no_prop_mass(build_setup()))
+    out = max_payload(cat, Requirements(rotor_count=4, mass_mode="dry", mass_kg=5), ["TEST"])
+    row = out["table"]["rows"][0]
+    assert "prop mass" in row["missing_mass"]
+    assert row["payload_kg"] == pytest.approx(10.0 - 5 - 0.8, abs=0.02)      # motors counted, props not
+    assert any("overstated" in n for n in out["table"]["notes"])
+
+
+def test_dry_payload_unknown_when_motor_mass_missing():
+    cat = build_catalog(build_setup(mass_g=float("nan")))
+    row = max_payload(cat, Requirements(rotor_count=4, mass_mode="dry", mass_kg=5), ["TEST"])["table"]["rows"][0]
+    assert row["payload_kg"] is None and "motor mass" in row["missing_mass"]
+
+
+def test_user_prop_mass_clears_the_flag():
+    cat = build_catalog(_no_prop_mass(build_setup()))
+    out = max_payload(cat, Requirements(rotor_count=4, mass_mode="dry", mass_kg=5, prop_mass_g=40), ["TEST"])
+    assert out["table"]["rows"][0]["missing_mass"] == ""
+    assert not any("overstated" in n for n in out["table"]["notes"])
+
+
+def test_dry_lookup_and_sweep_note_missing_mass():
+    cat = build_catalog(_no_prop_mass(build_setup()))
+    req = Requirements(rotor_count=4, mass_mode="dry", mass_kg=8)
+    assert any("prop mass" in n for n in lookup(cat, req, ["TEST"])["table"]["notes"])
+    assert any("prop mass" in n for n in sweep(cat, req, ALT_0_3000, ["TEST"])["table"]["notes"])
+
+
+@pytest.mark.parametrize("spec", [
+    SweepSpec(variable="mass_kg", start=0, stop=20, step=5),
+    SweepSpec(variable="altitude_m", start=0, stop=50000, step=10000),
+    SweepSpec(variable="ambient_temp_c", start=40, stop=80, step=20),
+])
+def test_sweep_values_outside_allowed_inputs_are_rejected(spec):
+    with pytest.raises(ValueError, match="outside"):
+        sweep(TEST_CAT, REQ, spec, ["TEST"])
+

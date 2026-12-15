@@ -128,6 +128,30 @@ async def _parse_with_llm(text: str, settings: dict) -> tuple[dict, list[str], s
 
 
 _NUM = r"(\d+(?:\.\d+)?)"
+_TEMP = re.compile(r"(?<![\w.])(-?\d+(?:\.\d+)?)\s*(°\s*c|deg(?:ree)?s?|celsius|c)\b")
+_AMBIENT_WORDS = re.compile(r"ambient|\bair\b|outside|weather|\bhot\b|\bcold\b|winter|summer|\bday\b|\boat\b")
+_MOTOR_WORDS = re.compile(r"motor|stay\s+(?:below|under)")
+_LIMIT_JUST_BEFORE = re.compile(r"(?:below|under|max(?:imum)?|limit|exceed(?:ing)?|up to)\s*$")
+_BATTERY_NEAR = re.compile(r"mah|lipo|li-?ion|batter|\bpack\b|\b\d+\s*s\b")
+
+
+def _read_temperatures(t: str, out: dict) -> None:
+    """Air temperature vs motor temperature limit, decided per number by the nearest words before it.
+
+    "25c" next to mAh/LiPo/battery is a C-rating, not a temperature. The first value found for each field wins.
+    """
+    prev_end = 0
+    for m in _TEMP.finditer(t):
+        before = t[prev_end:m.start()][-30:]
+        after = t[m.end():m.end() + 15]
+        prev_end = m.end()
+        if m.group(2) == "c" and _BATTERY_NEAR.search(t[max(0, m.start() - 20):m.end() + 20]):
+            continue
+        last = lambda rx: max((x.end() for x in rx.finditer(before)), default=-1)  # noqa: E731
+        motor_limit = (_LIMIT_JUST_BEFORE.search(before) is not None
+                       or last(_MOTOR_WORDS) > last(_AMBIENT_WORDS)
+                       or (last(_AMBIENT_WORDS) < 0 and re.match(r"\s*motor", after) is not None))
+        out.setdefault("max_temp_c" if motor_limit else "ambient_temp_c", float(m.group(1)))
 HOVER_WINDOW = 10   # a stated hover throttle is a requirement, so allow +/- this many % around it
 
 
@@ -196,14 +220,7 @@ def parse_with_rules(text: str) -> tuple[dict, list[str]]:
         m = re.search(r"\bat\s+(\d{3,5})\s*m\b", t)
         if m:
             out["altitude_m"] = float(m.group(1))
-    m = re.search(r"(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:°\s*c|deg(?:ree)?s?|celsius|c)\b", t)
-    if m:
-        # "motors must stay below 80 C" is a motor limit, not the air temperature
-        around = t[max(0, m.start() - 30): m.end() + 15]
-        if re.search(r"motor|below|under|\bmax|stay|limit|exceed", around):
-            out["max_temp_c"] = float(m.group(1))
-        else:
-            out["ambient_temp_c"] = float(m.group(1))
+    _read_temperatures(t, out)
     m = re.search(r"density[- ]altitude[^0-9]{0,12}" + _NUM, t)
     if m:
         alt = float(m.group(1))
@@ -272,6 +289,25 @@ def _motor_names(text: str) -> list[str]:
     return names
 
 
+def _sweep_variable(unit: str, before: str, t: str) -> tuple[str | None, float]:
+    """What a 'from A to B' range varies: by its unit first, else the nearest keyword before it."""
+    if unit in ("m", "meters", "metres"):
+        return "altitude_m", 1.0
+    if unit.startswith("°") or unit in ("c", "deg", "degree", "degrees", "celsius"):
+        return "ambient_temp_c", 1.0
+    if unit == "kg":
+        return "mass_kg", 1.0
+    if unit == "g":
+        return "mass_kg", 0.001
+    words = [("altitude_m", r"altitude|elevation"), ("ambient_temp_c", r"temperature|\btemp\b"),
+             ("mass_kg", r"\bweight|\bmass|payload")]
+    for text in (before[-30:], t):
+        hits = [(max(x.end() for x in re.finditer(rx, text)), var) for var, rx in words if re.search(rx, text)]
+        if hits:
+            return max(hits)[1], 1.0
+    return None, 1.0
+
+
 def parse_question_with_rules(text: str) -> tuple[dict, list[str]]:
     """Keyword reader for the question type: (question {intent, motors, sweep}, notes)."""
     t = text.lower()
@@ -281,18 +317,11 @@ def parse_question_with_rules(text: str) -> tuple[dict, list[str]]:
     m = re.search(r"from\s+(-?\d+(?:\.\d+)?)\s*([a-z°]*)\s+to\s+(-?\d+(?:\.\d+)?)\s*([a-z°]*)", t)
     if m:
         unit = (m.group(4) or m.group(2) or "").strip()
-        if unit in ("m", "meters", "metres") or "altitude" in t or "elevation" in t:
-            variable = "altitude_m"
-        elif unit.startswith(("°", "c", "deg")) or "temperature" in t:
-            variable = "ambient_temp_c"
-        elif unit in ("kg", "g") or re.search(r"\b(weight|mass)", t):
-            variable = "mass_kg"
-        else:
-            variable = None
+        variable, scale = _sweep_variable(unit, t[:m.start()], t)
         step = re.search(r"(?:every|step(?:s)? of|in steps of)\s+(\d+(?:\.\d+)?)", t)
         metrics = [k for k, pattern in _METRIC_WORDS if re.search(pattern, t)]
-        sweep = _sweep_spec(variable, float(m.group(1)), float(m.group(3)),
-                            float(step.group(1)) if step else None, metrics or None)
+        sweep = _sweep_spec(variable, float(m.group(1)) * scale, float(m.group(3)) * scale,
+                            float(step.group(1)) * scale if step else None, metrics or None)
         if sweep is None:
             notes.append("found a range but not what to vary (altitude, temperature or weight)")
     if sweep:

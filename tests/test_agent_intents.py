@@ -96,3 +96,20 @@ def test_run_question_dispatches(intent, extra):
 def test_run_question_select():
     out = run_question(CAT, Question(requirements=REQ))
     assert out["intent"] == "select" and "selection" in out
+
+
+# --- final review: sweep variable follows the unit ---
+@pytest.mark.parametrize("text,variable,start,stop", [
+    ("temperature from 0 to 40 C at 2000 m elevation for MN801-S", "ambient_temp_c", 0, 40),
+    ("sweep weight from 10 to 20 kg at 3000 m altitude", "mass_kg", 10, 20),
+    ("payload from 500 to 1500 g on a quad", "mass_kg", 0.5, 1.5),
+    ("altitude from 0 to 3000 for a 10 kg quad", "altitude_m", 0, 3000),
+])
+def test_sweep_variable_follows_unit(text, variable, start, stop):
+    s = parse_question_with_rules(text)[0]["sweep"]
+    assert (s["variable"], s["start"], s["stop"]) == (variable, start, stop)
+
+
+def test_sweep_keeps_stated_elevation():
+    fields = agent.parse_with_rules("temperature from 0 to 40 C at 2000 m elevation for MN801-S")[0]
+    assert fields["altitude_m"] == 2000

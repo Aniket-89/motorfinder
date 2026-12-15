@@ -404,8 +404,11 @@ async function ask(e) {
   const btn = $("askBtn");
   btn.disabled = true;
   btn.textContent = "Reading…";
+  clearTimeout(runTimer);               // a pending or running settings refresh must not overwrite this answer
+  const seq = ++runSeq;
   try {
     const res = await api("/api/ask", { text, base: state.req });
+    if (seq !== runSeq) return;         // a newer refresh started while this was being read
     const applied = { ...res.applied };
     delete applied.include_rejected;
     state.req = applied;
@@ -439,23 +442,22 @@ function scheduleRun() {
 
 async function run() {
   const seq = ++runSeq;
+  const req = { ...state.req }, question = state.question;   // snapshot: both requests use the same inputs
   $("busy").hidden = false;
+  const analysis = question
+    ? api("/api/question", { ...question, requirements: req }).then(
+        (out) => { if (seq === runSeq) renderAnalysis(out); },
+        (err) => { if (seq === runSeq) renderAnalysis(null, err.message); })
+    : Promise.resolve();
   try {
-    const sel = await api("/api/select", { ...state.req, include_rejected: true });
+    const sel = await api("/api/select", { ...req, include_rejected: true });
     if (seq === runSeq) renderSelection(sel);
-    if (state.question) {
-      try {
-        const out = await api("/api/question", { ...state.question, requirements: state.req });
-        if (seq === runSeq) renderAnalysis(out);
-      } catch (err) {
-        if (seq === runSeq) renderAnalysis(null, err.message);
-      }
-    }
   } catch (err) {
     if (seq === runSeq) {
       $("recommendation").innerHTML = `<div class="empty-state"><div class="rec-kicker none">Selection failed</div><h3>Check the highlighted values</h3><p>${esc(err.message)}</p></div>`;
     }
   } finally {
+    await analysis;
     if (seq === runSeq) $("busy").hidden = true;
   }
 }
