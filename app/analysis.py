@@ -291,3 +291,25 @@ def max_payload(catalog: Catalog, req: Requirements, names: list[str] | None, to
     title = f"Max payload at {req.altitude_m:g} m, {req.ambient_temp_c:g} °C (air density {sigma:.3f}× sea level)"
     table = _table(title, columns, rows, notes, {**req.model_dump(), "motors": names or []})
     return {"table": table, "resolved": res["by_name"], "unmatched": res["unmatched"]}
+
+
+# ---------- dispatch ----------
+
+def run_question(catalog: Catalog, q) -> dict:
+    """Run a schema.Question. Raises ValueError with a user-facing message when it can't be answered."""
+    req, n = q.requirements, q.top_n_for_analysis
+    if q.intent == "select":
+        return {"intent": "select", "selection": select(catalog, req)}
+    if q.intent == "lookup":
+        out = lookup(catalog, req, q.motors)
+    elif q.intent == "compare":
+        out = compare(catalog, req, q.motors)
+    elif q.intent == "sweep":
+        if q.sweep is None:
+            raise ValueError("a sweep needs a range, e.g. 'from 0 to 3000 m every 500 m'")
+        out = sweep(catalog, req, q.sweep, q.motors or None, n)
+    elif q.intent == "max_payload":
+        out = max_payload(catalog, req, q.motors or None, n)
+    else:
+        raise ValueError(f"unknown question type {q.intent}")
+    return {"intent": q.intent, **out}

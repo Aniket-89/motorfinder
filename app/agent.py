@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from .config import Config
 from .engine import isa_temp_c
-from .schema import Requirements
+from .schema import Requirements, SweepSpec
 
 # Parameters the UI controls directly; keeping them out keeps the tool schema small for local models
 _HIDDEN_FROM_LLM = {"weights", "top_n", "include_rejected"}
@@ -32,6 +32,15 @@ Conventions:
 - "weighs 6 kg without motors" -> mass_mode="dry".
 - "30 degrees", "30 °C", "hot weather around 30" -> ambient_temp_c=30. altitude_m is the site elevation.
 - "density altitude X m" -> altitude_m=X and ambient_temp_c = 15 - 6.5*X/1000 (ISA), unless a temperature is also stated.
+
+Question type (`intent`):
+- "how does X do", "what does X draw", "performance of X" -> intent=lookup, motors=[X].
+- "compare X and Y", "X vs Y" -> intent=compare, motors=[X, Y].
+- "from A to B", "every N m", "at different altitudes/temperatures/weights" -> intent=sweep with sweep_variable
+  (altitude_m, ambient_temp_c or mass_kg), sweep_start, sweep_stop and sweep_step; named motors go in motors.
+- "how much can it lift", "max payload", "max take-off weight" -> intent=max_payload.
+- anything else -> intent=select.
+Copy motor names exactly as the user wrote them; never invent or complete a motor name.
 List every interpretation you made in `assumptions`."""
 
 
@@ -49,13 +58,22 @@ def _tool_schema() -> dict:
         spec.pop("default", None)
         spec.pop("title", None)
         props[name] = spec
+    props["intent"] = {"type": "string", "enum": ["select", "lookup", "compare", "sweep", "max_payload"],
+                       "description": "Which calculation the user wants"}
+    props["motors"] = {"type": "array", "items": {"type": "string"},
+                       "description": "Motor names as the user wrote them (lookup, compare, or to limit a sweep/payload)"}
+    props["sweep_variable"] = {"type": "string", "enum": ["altitude_m", "ambient_temp_c", "mass_kg"],
+                               "description": "Input to vary in a sweep"}
+    props["sweep_start"] = {"type": "number", "description": "First sweep value"}
+    props["sweep_stop"] = {"type": "number", "description": "Last sweep value"}
+    props["sweep_step"] = {"type": "number", "description": "Step between sweep values (omit if not stated)"}
     props["assumptions"] = {"type": "array", "items": {"type": "string"},
                             "description": "Interpretations you made, one short sentence each"}
     return {
         "type": "function",
         "function": {
             "name": "set_requirements",
-            "description": "Set the motor selection parameters extracted from the request",
+            "description": "Set the question type and motor selection parameters extracted from the request",
             "parameters": {"type": "object", "properties": props},
         },
     }
@@ -174,15 +192,24 @@ def parse_with_rules(text: str) -> tuple[dict, list[str]]:
     m = re.search(r"(?:altitude|elevation)[^0-9]{0,12}" + _NUM + r"\s*m\b|" + _NUM + r"\s*m\s*(?:altitude|elevation|asl|amsl)", t)
     if m:
         out["altitude_m"] = float(m.group(1) or m.group(2))
+    if "altitude_m" not in out:
+        m = re.search(r"\bat\s+(\d{3,5})\s*m\b", t)
+        if m:
+            out["altitude_m"] = float(m.group(1))
     m = re.search(r"(?<![\w.])(-?\d+(?:\.\d+)?)\s*(?:°\s*c|deg(?:ree)?s?|celsius|c)\b", t)
     if m:
-        out["ambient_temp_c"] = float(m.group(1))
+        # "motors must stay below 80 C" is a motor limit, not the air temperature
+        around = t[max(0, m.start() - 30): m.end() + 15]
+        if re.search(r"motor|below|under|\bmax|stay|limit|exceed", around):
+            out["max_temp_c"] = float(m.group(1))
+        else:
+            out["ambient_temp_c"] = float(m.group(1))
     m = re.search(r"density[- ]altitude[^0-9]{0,12}" + _NUM, t)
     if m:
         alt = float(m.group(1))
         out["altitude_m"] = alt
         if "ambient_temp_c" not in out:
-            out["ambient_temp_c"] = round(isa_temp_c(alt), 1)
+            out["ambient_temp_c"] = round(isa_temp_c(alt), 2)
             notes.append(f"density altitude {alt:g} m read as {alt:g} m elevation at the ISA temperature "
                          f"{out['ambient_temp_c']:g} °C")
 
@@ -198,15 +225,104 @@ def parse_with_rules(text: str) -> tuple[dict, list[str]]:
     return out, notes
 
 
+_SWEEP_FIELDS = ("sweep_variable", "sweep_start", "sweep_stop", "sweep_step")
+SWEEP_DEFAULT_VALUES = 5
+
+
+def _sweep_spec(variable, start, stop, step, metrics=None) -> dict | None:
+    if variable is None or start is None or stop is None:
+        return None
+    start, stop = float(start), float(stop)
+    if stop < start:
+        start, stop = stop, start
+    if not step:
+        step = (stop - start) / (SWEEP_DEFAULT_VALUES - 1) if stop > start else 1.0
+    spec = {"variable": variable, "start": start, "stop": stop, "step": float(step)}
+    if metrics:
+        spec["metrics"] = metrics
+    return SweepSpec(**spec).model_dump()
+
+
+def split_question(args: dict) -> tuple[dict, dict]:
+    """Model tool arguments -> (requirement fields, question {intent, motors, sweep})."""
+    args = dict(args)
+    intent = args.pop("intent", None) or "select"
+    motors = [str(m) for m in (args.pop("motors", None) or []) if str(m).strip()]
+    sweep = _sweep_spec(*(args.pop(k, None) for k in _SWEEP_FIELDS))
+    if intent == "sweep" and sweep is None:
+        intent = "select"
+    return args, {"intent": intent, "motors": motors, "sweep": sweep}
+
+
+# motor names as people type them: letters then digits (MN801S, U11, P80), optional -S, II/III/V2/Lite/Pro, KV
+_MOTOR = re.compile(r"\b(?!kv\d)(?!x8\b)(?!y6\b)([a-z]{1,4}-?\d{1,5}(?:-?[a-z])?(?:\s+(?:ii|iii|v2(?:\.0)?|lite|pro|evo))?"
+                    r"(?:\s*kv\s?\d+)?)\b")
+_METRIC_WORDS = [("hover_efficiency_gw", r"efficien|g/w"), ("hover_current_a", r"\bcurrent|\bamps?\b"),
+                 ("hover_throttle_pct", r"throttle"), ("hover_power_w", r"\bpower\b"),
+                 ("thrust_to_weight", r"thrust[- ]to[- ]weight|t/w")]
+
+
+def _motor_names(text: str) -> list[str]:
+    names = []
+    for m in _MOTOR.finditer(text):
+        raw = m.group(1)
+        if re.fullmatch(r"[a-z]\d", raw):          # single letter + one digit: frame words, not motors
+            continue
+        names.append(raw.upper().replace("KV ", "KV").replace(" LITE", " Lite"))
+    return names
+
+
+def parse_question_with_rules(text: str) -> tuple[dict, list[str]]:
+    """Keyword reader for the question type: (question {intent, motors, sweep}, notes)."""
+    t = text.lower()
+    notes: list[str] = []
+    motors = _motor_names(t)
+    sweep = None
+    m = re.search(r"from\s+(-?\d+(?:\.\d+)?)\s*([a-z°]*)\s+to\s+(-?\d+(?:\.\d+)?)\s*([a-z°]*)", t)
+    if m:
+        unit = (m.group(4) or m.group(2) or "").strip()
+        if unit in ("m", "meters", "metres") or "altitude" in t or "elevation" in t:
+            variable = "altitude_m"
+        elif unit.startswith(("°", "c", "deg")) or "temperature" in t:
+            variable = "ambient_temp_c"
+        elif unit in ("kg", "g") or re.search(r"\b(weight|mass)", t):
+            variable = "mass_kg"
+        else:
+            variable = None
+        step = re.search(r"(?:every|step(?:s)? of|in steps of)\s+(\d+(?:\.\d+)?)", t)
+        metrics = [k for k, pattern in _METRIC_WORDS if re.search(pattern, t)]
+        sweep = _sweep_spec(variable, float(m.group(1)), float(m.group(3)),
+                            float(step.group(1)) if step else None, metrics or None)
+        if sweep is None:
+            notes.append("found a range but not what to vary (altitude, temperature or weight)")
+    if sweep:
+        intent = "sweep"
+    elif re.search(r"how much (?:weight |payload )?can .{0,30}(?:lift|carry)|max(?:imum)? (?:payload|take-?off weight|weight)"
+                   r"|payload capacity", t):
+        intent = "max_payload"
+    elif re.search(r"\bcompare\b|\bvs\.?\b|\bversus\b", t):
+        intent = "compare"
+    elif motors:
+        intent = "lookup"
+    else:
+        intent = "select"
+    if intent in ("lookup", "compare") and not motors:
+        intent = "select"
+        notes.append("no motor names found, so this was treated as a search")
+    return {"intent": intent, "motors": motors, "sweep": sweep}, notes
+
+
 async def parse_request(text: str) -> dict:
-    """Returns {'requirements': {...only the fields that were set...}, 'assumptions': [...], 'parser': str}."""
+    """Returns {'requirements': {...only the fields that were set...}, 'question': {intent, motors, sweep},
+    'assumptions': [...], 'parser': str}."""
     notes: list[str] = []
     settings = Config.llm_settings()
     parser = "rules"
     fields: dict = {}
     if settings:
         try:
-            fields, notes, served_by = await _parse_with_llm(text, settings)
+            args, notes, served_by = await _parse_with_llm(text, settings)
+            fields, question = split_question(args)
             parser = f"llm:{served_by}"
         except Exception as e:  # unreachable server, model without tool support, bad JSON...
             notes = [f"Couldn't reach the language model {settings['model']} ({type(e).__name__}), "
@@ -214,6 +330,7 @@ async def parse_request(text: str) -> dict:
             fields = {}
     if parser == "rules":
         fields, rule_notes = parse_with_rules(text)
-        notes += rule_notes
+        question, q_notes = parse_question_with_rules(text)
+        notes += rule_notes + q_notes
     fields = _validated(fields, notes)
-    return {"requirements": fields, "assumptions": notes, "parser": parser}
+    return {"requirements": fields, "question": question, "assumptions": notes, "parser": parser}

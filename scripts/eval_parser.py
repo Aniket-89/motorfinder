@@ -51,6 +51,27 @@ CASES = [
      {"manufacturers": ["T-Motor"], "mass_kg": 12, "max_total_hover_current_a": 80}),
     ("Something that hovers at 3kg per motor on an octo",
      {"rotor_count": 8, "mass_kg": 24}),
+    # question types (intent / motors / sweep_* are checked against the parsed question)
+    ("how does the U11 II do at 3000 m on a 18 kg hexa",
+     {"intent": "lookup", "motors": ["U11 II"], "altitude_m": 3000, "mass_kg": 18, "rotor_count": 6}),
+    ("what does the MN801S draw on a 10 kg quad at 35 degrees",
+     {"intent": "lookup", "motors": ["MN801S"], "ambient_temp_c": 35, "mass_kg": 10}),
+    ("compare MN801S vs U11 II on a 20 kg octo",
+     {"intent": "compare", "motors": ["MN801S", "U11 II"], "rotor_count": 8, "mass_kg": 20}),
+    ("show efficiency from 0 to 4000 m every 1000 m, quad 10 kg",
+     {"intent": "sweep", "sweep_variable": "altitude_m", "sweep_start": 0, "sweep_stop": 4000, "sweep_step": 1000}),
+    ("compare U11 II and MN801S from 0 to 3000 m on a 15 kg hexa",
+     {"intent": "sweep", "motors": ["U11 II", "MN801S"], "sweep_variable": "altitude_m", "mass_kg": 15}),
+    ("hover throttle from 10 to 40 degrees for a 12 kg quad",
+     {"intent": "sweep", "sweep_variable": "ambient_temp_c", "sweep_start": 10, "sweep_stop": 40}),
+    ("how much can this hexa lift at 2500 m",
+     {"intent": "max_payload", "rotor_count": 6, "altitude_m": 2500}),
+    ("max payload for a 6 kg dry quad with MN801-S KV120",
+     {"intent": "max_payload", "motors": ["MN801-S KV120"], "mass_kg": 6, "mass_mode": "dry"}),
+    ("density altitude 2500 m, quad 8 kg, best efficiency",
+     {"intent": "select", "altitude_m": 2500, "ambient_temp_c": -1.25, "objective": "max_hover_efficiency"}),
+    ("10 kg quad, low amps",
+     {"intent": "select", "mass_kg": 10, "objective": "min_hover_current"}),
 ]
 
 
@@ -84,7 +105,10 @@ async def main():
     for i, (text, expected) in enumerate(CASES, 1):
         t0 = time.time()
         res = await agent.parse_request(text)
-        got = res["requirements"]
+        q = res["question"]
+        sweep = q.get("sweep") or {}
+        got = {**res["requirements"], "intent": q["intent"], "motors": q["motors"],
+               **{f"sweep_{k}": v for k, v in sweep.items() if k != "metrics"}}
         if not args.rules and res["parser"] == "rules":
             fell_back += 1
         misses = [f"{k}: want {v!r}, got {got.get(k)!r}" for k, v in expected.items() if not same(v, got.get(k))]

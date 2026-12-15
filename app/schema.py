@@ -103,3 +103,17 @@ class SweepSpec(BaseModel):
     step: float = Field(..., gt=0, description="Step between values")
     metrics: list[str] = Field(default_factory=lambda: ["hover_throttle_pct", "hover_efficiency_gw", "thrust_to_weight"],
                                description="Result columns to show per value")
+
+
+Intent = Literal["select", "lookup", "compare", "sweep", "max_payload"]
+
+
+class Question(BaseModel):
+    """What the user asked: which calculation to run, on which motors, with which settings."""
+    intent: Intent = Field("select", description="select = find motors; lookup = named motors at these conditions; "
+                                                 "compare = named motors side by side; sweep = vary one input; "
+                                                 "max_payload = heaviest weight each setup can take")
+    motors: list[str] = Field(default_factory=list, description="Motor names exactly as the user wrote them")
+    sweep: Optional[SweepSpec] = None
+    top_n_for_analysis: int = Field(5, ge=1, le=20, description="Shortlist size used when no motors are named")
+    requirements: Requirements = Field(default_factory=Requirements)

@@ -238,3 +238,15 @@ def test_rules_density_altitude():
 def test_rules_density_altitude_explicit_temp_wins():
     out, _ = parse_with_rules("density altitude 2000 m at 25 °C, quad 6 kg")
     assert out["ambient_temp_c"] == 25
+
+
+@pytest.mark.parametrize("text", ["need a hexacopter of 18kg, motors must stay below 80 C",
+                                  "motor temperature under 90 degrees, quad 8 kg", "max 85 °C motor temp"])
+def test_rules_motor_temperature_limit_is_not_air_temperature(text):
+    out = parse_with_rules(text)[0]
+    assert "ambient_temp_c" not in out
+    assert out["max_temp_c"] in (80, 90, 85)
+
+
+def test_rules_density_altitude_keeps_two_decimals():
+    assert parse_with_rules("density altitude 2500 m")[0]["ambient_temp_c"] == pytest.approx(-1.25)
