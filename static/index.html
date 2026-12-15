@@ -55,6 +55,24 @@
 
     <div id="notice" class="notice" hidden></div>
 
+    <section id="analysis" class="panel analysis" aria-live="polite" hidden>
+      <header class="panel-head">
+        <h2 id="analysisTitle">Analysis</h2>
+        <div class="analysis-actions">
+          <button id="dlXlsx" class="btn quiet small" type="button">Download Excel</button>
+          <button id="dlCsv" class="btn quiet small" type="button">CSV</button>
+          <button id="closeAnalysis" class="icon-btn" type="button" aria-label="Close analysis">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+      </header>
+      <div id="analysisMsgs"></div>
+      <div id="analysisChart" class="chart"></div>
+      <div class="table-wrap"><table id="analysisTable" class="data-table"></table></div>
+      <p class="hint">Estimated columns are marked <span class="tag">est.</span> Best value per column is in bold.
+        Values outside a tested curve show as "out of range"; nothing is extrapolated.</p>
+    </section>
+
     <section class="verdict" aria-live="polite">
       <article id="recommendation" class="panel recommendation"></article>
       <article class="panel curves">

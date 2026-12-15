@@ -453,3 +453,14 @@ details.mapping summary { cursor: pointer; color: var(--blueprint); font-weight:
 .approve-bar .hint { flex: 1; margin: 0 0 8px; min-width: 200px; }
 .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 40; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 8px; font-size: 14px; box-shadow: var(--shadow); max-width: min(560px, calc(100vw - 32px)); }
 .toast.error { background: var(--bad); color: #fff; }
+
+/* ---------- analysis panel (lookup, compare, sweep, max payload) ---------- */
+.analysis { margin-bottom: 20px; }
+.analysis-actions { display: flex; gap: 8px; align-items: center; }
+.analysis .chart:empty { display: none; }
+.analysis .chart { margin-bottom: 14px; }
+.analysis td.best { font-weight: 700; color: var(--good); }
+.analysis td.oor { color: var(--ink-3); font-style: italic; }
+.analysis td.wrap { white-space: normal; min-width: 220px; color: var(--ink-2); }
+.analysis-msg { font-size: 13.5px; margin: 0 0 10px; color: var(--ink-2); }
+.analysis-msg.err { color: var(--bad); }

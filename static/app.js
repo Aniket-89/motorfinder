@@ -111,6 +111,8 @@ const SENTENCE_FIELDS = new Set(["mass_kg", "mass_mode", "rotor_count", "coaxial
 const state = {
   schema: null, req: null, cells: [], sel: null,
   sortKey: "rank", sortAsc: true, open: new Set(), plotted: new Map(), curves: new Map(),
+  question: null,   // {intent, motors, sweep} for lookup/compare/sweep/max_payload; null = plain search
+  analysis: null,   // last run_question result shown in the analysis panel
 };
 
 const $ = (id) => document.getElementById(id);
@@ -416,6 +418,8 @@ async function ask(e) {
     $("askResult").hidden = false;
     $("askResult").innerHTML = `<div class="read-as">Read by ${esc(parser)} as ${pills || "no recognisable values; the requirement is unchanged"}</div>${notes ? `<ul>${notes}</ul>` : ""}`;
     renderSelection(res.selection);
+    state.question = res.intent === "select" ? null : res.question;
+    renderAnalysis(res.analysis, res.error);
   } catch (err) {
     $("askResult").hidden = false;
     $("askResult").innerHTML = `<span class="err">Couldn't read that request: ${esc(err.message)}</span>`;
@@ -439,6 +443,14 @@ async function run() {
   try {
     const sel = await api("/api/select", { ...state.req, include_rejected: true });
     if (seq === runSeq) renderSelection(sel);
+    if (state.question) {
+      try {
+        const out = await api("/api/question", { ...state.question, requirements: state.req });
+        if (seq === runSeq) renderAnalysis(out);
+      } catch (err) {
+        if (seq === runSeq) renderAnalysis(null, err.message);
+      }
+    }
   } catch (err) {
     if (seq === runSeq) {
       $("recommendation").innerHTML = `<div class="empty-state"><div class="rec-kicker none">Selection failed</div><h3>Check the highlighted values</h3><p>${esc(err.message)}</p></div>`;
@@ -718,6 +730,105 @@ async function renderChart() {
   hit.addEventListener("mouseleave", () => { tip.hidden = true; xhair.setAttribute("visibility", "hidden"); });
 }
 
+// ---------- analysis panel ----------
+
+const INTENT_TITLES = { lookup: "Lookup", compare: "Comparison", sweep: "Sweep", max_payload: "Max payload" };
+const DECIMALS = { hover_efficiency_gw: 2, thrust_to_weight: 2, max_auw_kg: 2, payload_kg: 2 };
+
+function metricKey(key) { return key.split("@")[0]; }
+
+function cellHtml(col, row, best) {
+  const v = row[col.key];
+  if (v === "out of range") return `<td class="num oor">out of range</td>`;
+  if (typeof v === "number") {
+    const isBest = best && best[col.key] === row.setup_id;
+    return `<td class="num${isBest ? " best" : ""}">${fmt(v, DECIMALS[metricKey(col.key)] ?? (col.key === "cells" ? 0 : 1))}</td>`;
+  }
+  const wide = ["reasons", "limit_detail", "other_limits"].includes(col.key);
+  return `<td class="text${wide ? " wrap" : ""}">${esc(v ?? "–")}</td>`;
+}
+
+function renderAnalysis(out, error) {
+  const panel = $("analysis");
+  if (!state.question) { panel.hidden = true; state.analysis = null; return; }
+  panel.hidden = false;
+  state.analysis = out;
+  const intent = INTENT_TITLES[state.question.intent] || "Analysis";
+  const msgs = [];
+  if (error) msgs.push(`<p class="analysis-msg err">${esc(error)}</p>`);
+  if (out) {
+    for (const [name, close] of Object.entries(out.unmatched || {})) {
+      msgs.push(`<p class="analysis-msg err">No motor matches "${esc(name)}".${close.length ? ` Closest: ${close.map(esc).join(", ")}.` : ""}</p>`);
+    }
+    for (const n of out.table.notes) msgs.push(`<p class="analysis-msg">${esc(n.charAt(0).toUpperCase() + n.slice(1))}.</p>`);
+  }
+  $("analysisTitle").textContent = out ? `${intent}: ${out.table.title}` : intent;
+  $("analysisMsgs").innerHTML = msgs.join("");
+  $("dlXlsx").disabled = $("dlCsv").disabled = !out;
+  if (!out) { $("analysisTable").innerHTML = ""; $("analysisChart").innerHTML = ""; return; }
+
+  const t = out.table;
+  const head = t.columns.map((c) => `<th>${esc(c.label)}${c.unit && !c.label.includes(`(${c.unit})`) ? ` <span class="unit">(${esc(c.unit)})</span>` : ""}${c.estimated ? ' <span class="tag">est.</span>' : ""}</th>`).join("");
+  const body = t.rows.map((r) => `<tr>${t.columns.map((c) => cellHtml(c, r, t.best)).join("")}</tr>`).join("");
+  $("analysisTable").innerHTML = `<thead><tr>${head}</tr></thead><tbody>${body}</tbody>`;
+  renderSweepChart(t);
+}
+
+function renderSweepChart(t) {
+  const spec = state.question.sweep;
+  if (state.question.intent !== "sweep" || !spec || !t.rows.length) { $("analysisChart").innerHTML = ""; return; }
+  const metric = spec.metrics?.[0] || "hover_throttle_pct";
+  const cols = t.columns.filter((c) => metricKey(c.key) === metric);
+  const xs = cols.map((c) => Number(c.key.split("@")[1]));
+  const rows = t.rows.slice(0, SERIES_VARS.length);
+  const series = rows.map((r, i) => ({ r, color: cssVar(SERIES_VARS[i]), ys: cols.map((c) => (typeof r[c.key] === "number" ? r[c.key] : null)) }));
+  const all = series.flatMap((s) => s.ys).filter((y) => y !== null);
+  if (!all.length) { $("analysisChart").innerHTML = '<div class="chart-empty">Every value is out of the tested range.</div>'; return; }
+  const W = 760, H = 260, m = { l: 52, r: 230, t: 16, b: 40 };
+  const x0 = Math.min(...xs), x1 = Math.max(...xs) === x0 ? x0 + 1 : Math.max(...xs);
+  const y1 = Math.max(...all) * 1.1;
+  const sx = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
+  const sy = (v) => H - m.b - (v / y1) * (H - m.t - m.b);
+  const unit = { altitude_m: "m", ambient_temp_c: "°C", mass_kg: "kg" }[spec.variable];
+  const label = cols[0].label.split(" @ ")[0];
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} against ${esc(spec.variable)}">`;
+  svg += niceTicks(0, y1).map((v) => `<line class="gridline" x1="${m.l}" x2="${W - m.r}" y1="${sy(v)}" y2="${sy(v)}"/><text class="tick" x="${m.l - 8}" y="${sy(v) + 4}" text-anchor="end">${v}</text>`).join("");
+  svg += xs.map((v) => `<text class="tick" x="${sx(v)}" y="${H - m.b + 18}" text-anchor="middle">${v} ${unit}</text>`).join("");
+  svg += `<line class="axis" x1="${m.l}" x2="${W - m.r}" y1="${sy(0)}" y2="${sy(0)}"/>`;
+  svg += `<text class="axis-title" transform="translate(13 ${(m.t + H - m.b) / 2}) rotate(-90)" text-anchor="middle">${esc(label)}</text>`;
+  const labelYs = [];
+  for (const s of series) {
+    let d = "", pen = false;
+    s.ys.forEach((y, i) => {                       // a gap where the setup is out of its tested range
+      if (y === null) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${sx(xs[i]).toFixed(1)},${sy(y).toFixed(1)}`; pen = true;
+    });
+    svg += `<path class="series" d="${d}" stroke="${s.color}"/>`;
+    s.ys.forEach((y, i) => { if (y !== null) svg += `<circle cx="${sx(xs[i])}" cy="${sy(y)}" r="3.5" fill="${s.color}"/>`; });
+    const lastIdx = s.ys.map((y, i) => (y === null ? -1 : i)).filter((i) => i >= 0).pop();
+    if (lastIdx === undefined) continue;
+    let ly = sy(s.ys[lastIdx]);
+    while (labelYs.some((y) => Math.abs(y - ly) < 15)) ly += 15;
+    labelYs.push(ly);
+    svg += `<text class="direct-label" x="${W - m.r + 10}" y="${ly + 4}" fill="${s.color}">${esc(`${s.r.model} ${s.r.prop}`)}</text>`;
+  }
+  svg += "</svg>";
+  $("analysisChart").innerHTML = svg;
+}
+
+async function downloadAnalysis(format) {
+  if (!state.analysis) return;
+  const res = await fetch(`/api/export?format=${format}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(state.analysis.table),
+  });
+  if (!res.ok) return renderAnalysis(state.analysis, `Download failed: ${await res.text()}`);
+  const name = (res.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/)?.[1] || `results.${format}`;
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
 // ---------- catalog info ----------
 
 async function refreshCatalog() {
@@ -754,6 +865,9 @@ async function boot() {
   $("reloadBtn").addEventListener("click", async () => { state.curves.clear(); await api("/api/reload", {}); await refreshCatalog(); renderSentence(); run(); });
   $("issuesBtn").addEventListener("click", () => $("issuesDialog").showModal());
   $("yMetric").addEventListener("change", renderChart);
+  $("dlXlsx").addEventListener("click", () => downloadAnalysis("xlsx"));
+  $("dlCsv").addEventListener("click", () => downloadAnalysis("csv"));
+  $("closeAnalysis").addEventListener("click", () => { state.question = null; renderAnalysis(null); });
   $("chips").addEventListener("click", (e) => {
     const rm = e.target.closest("[data-remove]");
     if (rm) return removeLimit(rm.dataset.remove);

@@ -188,3 +188,17 @@ def test_max_payload_reports_weight_independent_failures_separately():
     row = _mp(Requirements(rotor_count=4, cells_allowed=[6]))
     assert row["max_auw_kg"] == pytest.approx(10.0, abs=0.01)
     assert "12S not in allowed" in row["other_limits"]
+
+
+def test_lookup_marks_out_of_range_like_sweep():
+    row = lookup(TEST_CAT, Requirements(mass_kg=2, rotor_count=4), ["TEST"])["table"]["rows"][0]   # 500 g < 1000 g tested
+    assert row["hover_throttle_pct"] == "out of range"
+    assert row["thrust_to_weight"] == pytest.approx(10.0)
+    assert "below lowest tested point" in row["reasons"]
+
+
+def test_sweep_title_leaves_out_the_swept_input():
+    title = sweep(TEST_CAT, REQ, ALT_0_3000, ["TEST"])["table"]["title"]
+    assert title.startswith("Altitude 0 to 3000 m") and " 0 m," not in title and "15 °C" in title
+    title = sweep(TEST_CAT, REQ, SweepSpec(variable="mass_kg", start=8, stop=12, step=4), ["TEST"])["table"]["title"]
+    assert title.startswith("Weight 8 to 12 kg") and "12 kg," not in title

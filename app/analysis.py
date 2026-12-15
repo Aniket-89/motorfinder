@@ -41,6 +41,12 @@ STATUS_COLUMNS = [
 ]
 
 
+OUT_OF_RANGE = "out of range"
+# metrics that only exist when the hover point is inside the tested curve
+_HOVER_METRICS = {"hover_throttle_pct", "hover_current_a", "hover_power_w", "hover_efficiency_gw",
+                  "total_hover_current_a", "flight_time_min"}
+
+
 # ---------- motor names -> setups ----------
 
 def _tokens(text: str) -> list[str]:
@@ -92,7 +98,9 @@ def resolve_setups(setups: list[Setup], names: list[str]) -> dict:
 
 def _row(e: dict) -> dict:
     row = {"setup_id": e["setup_id"], "model": e["model"], "prop": e["prop"], "cells": e["cells"]}
-    row.update({c["key"]: e.get(c["key"]) for c in METRIC_COLUMNS})
+    in_range = e["hover_throttle_pct"] is not None
+    row.update({c["key"]: OUT_OF_RANGE if (c["key"] in _HOVER_METRICS and not in_range) else e.get(c["key"])
+                for c in METRIC_COLUMNS})
     row["passed"] = "yes" if e["passed"] else "no"
     row["reasons"] = "; ".join(r["message"] for r in e["reasons"])
     return row
@@ -102,9 +110,13 @@ def _sigma(req: Requirements) -> float:
     return air_density_ratio(req.altitude_m, req.ambient_temp_c)
 
 
-def _conditions_note(req: Requirements) -> str:
-    return (f"{req.mass_kg:g} kg, {req.rotor_count} rotors, {req.altitude_m:g} m, {req.ambient_temp_c:g} °C "
-            f"(air density {_sigma(req):.3f}× sea level)")
+def _conditions_note(req: Requirements, skip: str | None = None) -> str:
+    """'12 kg, 4 rotors, 3000 m, 15 °C (air density ...)', leaving out a swept input."""
+    parts = [f"{req.mass_kg:g} kg" if skip != "mass_kg" else None, f"{req.rotor_count} rotors",
+             f"{req.altitude_m:g} m" if skip != "altitude_m" else None,
+             f"{req.ambient_temp_c:g} °C" if skip != "ambient_temp_c" else None]
+    text = ", ".join(p for p in parts if p)
+    return text if skip in ("altitude_m", "ambient_temp_c") else f"{text} (air density {_sigma(req):.3f}× sea level)"
 
 
 def _named(catalog: Catalog, names: list[str]) -> tuple[list[Setup], dict, list[str]]:
@@ -153,10 +165,6 @@ def compare(catalog: Catalog, req: Requirements, names: list[str]) -> dict:
 # ---------- sweep ----------
 
 MAX_SWEEP_VALUES = 25
-OUT_OF_RANGE = "out of range"
-# metrics that only exist when the hover point is inside the tested curve
-_HOVER_METRICS = {"hover_throttle_pct", "hover_current_a", "hover_power_w", "hover_efficiency_gw",
-                  "total_hover_current_a", "flight_time_min"}
 _SWEEP_UNITS = {"altitude_m": "m", "ambient_temp_c": "°C", "mass_kg": "kg"}
 
 
@@ -212,7 +220,8 @@ def sweep(catalog: Catalog, req: Requirements, spec: SweepSpec, names: list[str]
     if any(v == OUT_OF_RANGE for row in rows for v in row.values()):
         notes.append("'out of range': hover thrust falls outside the tested curve; values are never extrapolated")
 
-    title = f"{spec.variable.replace('_', ' ')} sweep {values[0]:g} to {values[-1]:g} {unit} at {_conditions_note(req)}"
+    name = {"altitude_m": "Altitude", "ambient_temp_c": "Air temperature", "mass_kg": "Weight"}[spec.variable]
+    title = f"{name} {values[0]:g} to {values[-1]:g} {unit} at {_conditions_note(req, skip=spec.variable)}"
     table = _table(title, columns, rows, notes, {**req.model_dump(), "sweep": spec.model_dump(), "motors": names or []})
     return {"table": table, "resolved": res["by_name"], "unmatched": res["unmatched"]}
 

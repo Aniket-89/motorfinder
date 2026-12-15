@@ -3,21 +3,25 @@ FastAPI server for the UAV propulsion selector.
 
 Run:  uvicorn app.main:app --reload      (binds to localhost by default)
 """
+import re
 from contextlib import asynccontextmanager
+from typing import Literal
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from .agent import parse_request
+from .analysis import run_question
+from .export import to_csv, to_xlsx
 from .config import Config
 from .data import Catalog, load_catalog
 from .engine import select
 from .ingest import staging
 from .ingest.checks import check_batch
 from .ingest.csv_import import ImportProblem, parse_table
-from .schema import Requirements
+from .schema import Question, Requirements
 
 state: dict = {}
 
@@ -61,16 +65,57 @@ async def run_select(req: Requirements):
 
 @app.post("/api/ask")
 async def ask(body: AskRequest):
-    """Parse plain English into requirements, then run the selection."""
+    """Parse plain English into a question; always return the shortlist, plus the analysis it asked for."""
     if not body.text.strip():
         raise HTTPException(400, "text is empty")
     parsed = await parse_request(body.text)
     merged = {**(body.base or {}), **parsed["requirements"]}
     try:
         req = Requirements(**merged)
+        q = Question(**parsed["question"], requirements=req)
     except Exception as e:
         raise HTTPException(422, f"invalid requirements: {e}")
-    return {**parsed, "applied": req.model_dump(), "selection": select(state["catalog"], req)}
+    out = {**parsed, "applied": req.model_dump(), "intent": q.intent,
+           "selection": select(state["catalog"], req), "analysis": None}
+    if q.intent != "select":
+        try:
+            out["analysis"] = run_question(state["catalog"], q)
+        except ValueError as e:
+            out["error"] = str(e)
+    return out
+
+
+@app.post("/api/question")
+async def question(q: Question):
+    """Run a question (select, lookup, compare, sweep, max_payload) without any language parsing."""
+    try:
+        return run_question(state["catalog"], q)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+class ExportTable(BaseModel):
+    title: str
+    columns: list[dict]
+    rows: list[dict]
+    notes: list[str] = []
+    inputs: dict = {}
+
+
+XLSX_TYPE = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@app.post("/api/export")
+async def export(table: ExportTable, format: Literal["xlsx", "csv"] = "xlsx"):
+    """Download a result table. CSV carries a UTF-8 byte-order mark so Excel shows °C correctly."""
+    name = re.sub(r"[^A-Za-z0-9]+", "-", table.title).strip("-")[:60] or "results"
+    data = table.model_dump()
+    if format == "xlsx":
+        content, media = to_xlsx(data), XLSX_TYPE
+    else:
+        content, media = ("\ufeff" + to_csv(data)).encode("utf-8"), "text/csv; charset=utf-8"
+    return Response(content, media_type=media,
+                    headers={"Content-Disposition": f'attachment; filename="{name}.{format}"'})
 
 
 @app.get("/api/catalog")
@@ -90,7 +135,9 @@ async def catalog():
 async def curve(setup_id: str):
     for s in state["catalog"].setups:
         if s.setup_id == setup_id:
-            return {"setup_id": setup_id, **{k: v.tolist() for k, v in s.curve.items()}}
+            # untested values (e.g. no temperature reading) are NaN, which JSON can't carry: send null
+            return {"setup_id": setup_id,
+                    **{k: [None if x != x else x for x in v.tolist()] for k, v in s.curve.items()}}
     raise HTTPException(404, f"unknown setup {setup_id}")
 
 

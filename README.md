@@ -43,6 +43,29 @@ python scripts/eval_parser.py --rules                              # keyword-rea
 python scripts/eval_parser.py --model google/gemma-4-31b-it:free   # one model, 12 requests
 ```
 
+## Questions you can ask
+
+Type a sentence; the reader works out which question it is. The shortlist always updates, and the
+other question types open a results panel above it with **Download Excel** / **CSV**.
+
+| Question | Example |
+|---|---|
+| Find motors (default) | `10 kg quad, low amps, 12S, frame fits 24 inch props` |
+| Look up named motors | `how does the U11 II do at 3000 m and 35 degrees on an 18 kg hexa` |
+| Compare | `compare MN801S vs U11 II on a 20 kg octo` |
+| Sweep altitude, temperature or weight | `show efficiency from 0 to 4000 m every 1000 m, quad 10 kg` |
+| Max payload | `how much can this hexa lift at 2500 m` (say the weight is without motors to get payload) |
+
+- **Motor names** are matched ignoring spaces and dashes ("U11 II" finds "U11II KV120"). A name matching
+  several setups shows all of them; a name matching nothing lists the closest models.
+- **Sweeps and max payload** use the motors you name, or the top 5 of the current shortlist.
+- **Altitude** is the site elevation; give the actual air temperature too. "Density altitude 2500 m" is
+  read as 2500 m at the ISA temperature (−1.25 °C).
+- **Estimates are labelled.** Motor temperature in hot air is the bench temperature plus how much hotter
+  the air is than the test stand (assumed 25 °C); thin-air cooling is not modelled.
+- **Synthetic test motors are hidden by default.**
+- Excel files include an **About** sheet with every input, the notes and which columns are estimates.
+
 ## What the engine does
 
 For each setup (one motor, one prop, one cell count, a throttle sweep):
