@@ -10,9 +10,11 @@ page and by export.py:
 import difflib
 import re
 
+import numpy as np
+
 from .data import Catalog, Setup
-from .engine import air_density_ratio, evaluate_setup
-from .schema import Requirements
+from .engine import air_density_ratio, evaluate_setup, select
+from .schema import Requirements, SweepSpec
 
 IDENTITY_COLUMNS = [
     {"key": "model", "label": "Motor", "unit": None, "estimated": False},
@@ -146,3 +148,70 @@ def compare(catalog: Catalog, req: Requirements, names: list[str]) -> dict:
             best[key] = pick["setup_id"]
     table["best"] = best
     return out
+
+
+# ---------- sweep ----------
+
+MAX_SWEEP_VALUES = 25
+OUT_OF_RANGE = "out of range"
+# metrics that only exist when the hover point is inside the tested curve
+_HOVER_METRICS = {"hover_throttle_pct", "hover_current_a", "hover_power_w", "hover_efficiency_gw",
+                  "total_hover_current_a", "flight_time_min"}
+_SWEEP_UNITS = {"altitude_m": "m", "ambient_temp_c": "°C", "mass_kg": "kg"}
+
+
+def _sweep_values(spec: SweepSpec) -> list[float]:
+    if spec.stop < spec.start:
+        raise ValueError("sweep stop must not be below start")
+    count = int(np.floor((spec.stop - spec.start) / spec.step + 1e-9)) + 1
+    if count > MAX_SWEEP_VALUES:
+        raise ValueError(f"sweep has {count} values; the limit is {MAX_SWEEP_VALUES}. Use a larger step.")
+    return [round(spec.start + i * spec.step, 6) for i in range(count)]
+
+
+def _analysis_setups(catalog: Catalog, req: Requirements, names: list[str] | None, top_n: int):
+    """Named setups, or the top of the current shortlist when no names are given."""
+    if names:
+        return _named(catalog, names)
+    sel = select(catalog, req)
+    if not sel["results"]:
+        raise ValueError("no setup meets the limits, so there is no shortlist to analyse; name the motors instead")
+    by_id = {s.setup_id: s for s in catalog.setups}
+    setups = [by_id[r["setup_id"]] for r in sel["results"][:top_n]]
+    return setups, {"by_name": {}, "unmatched": {}}, [f"top {len(setups)} of the current shortlist"]
+
+
+def sweep(catalog: Catalog, req: Requirements, spec: SweepSpec, names: list[str] | None, top_n: int = 5) -> dict:
+    """One row per setup; one column per metric per swept value, e.g. "Hover efficiency (g/W) @ 3000 m"."""
+    known = {c["key"]: c for c in METRIC_COLUMNS}
+    bad = [m for m in spec.metrics if m not in known]
+    if bad:
+        raise ValueError(f"unknown sweep metrics {bad}; choose from {list(known)}")
+    values = _sweep_values(spec)
+    setups, res, notes = _analysis_setups(catalog, req, names, top_n)
+    unit = _SWEEP_UNITS[spec.variable]
+
+    columns = list(IDENTITY_COLUMNS)
+    for m in spec.metrics:
+        c = known[m]
+        name = f"{c['label']} ({c['unit']})" if c["unit"] else c["label"]
+        columns += [{"key": f"{m}@{v:g}", "label": f"{name} @ {v:g} {unit}", "unit": c["unit"],
+                     "estimated": c["estimated"]} for v in values]
+
+    rows = [{"setup_id": s.setup_id, "model": s.motor["model"], "prop": s.prop, "cells": s.cells} for s in setups]
+    for v in values:
+        r = req.model_copy(update={spec.variable: v})
+        sigma = _sigma(r)
+        if spec.variable != "mass_kg":
+            notes.append(f"{v:g} {unit}: air density {sigma:.3f}× sea level")
+        for row, s in zip(rows, setups):
+            e = evaluate_setup(s, r, sigma)
+            in_range = e["hover_throttle_pct"] is not None
+            for m in spec.metrics:
+                row[f"{m}@{v:g}"] = OUT_OF_RANGE if (m in _HOVER_METRICS and not in_range) else e.get(m)
+    if any(v == OUT_OF_RANGE for row in rows for v in row.values()):
+        notes.append("'out of range': hover thrust falls outside the tested curve; values are never extrapolated")
+
+    title = f"{spec.variable.replace('_', ' ')} sweep {values[0]:g} to {values[-1]:g} {unit} at {_conditions_note(req)}"
+    table = _table(title, columns, rows, notes, {**req.model_dump(), "sweep": spec.model_dump(), "motors": names or []})
+    return {"table": table, "resolved": res["by_name"], "unmatched": res["unmatched"]}

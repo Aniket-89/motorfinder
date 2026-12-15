@@ -90,3 +90,16 @@ class Requirements(BaseModel):
     weights: ScoreWeights = Field(default_factory=ScoreWeights)
     top_n: int = Field(10, ge=1, le=100)
     include_rejected: bool = Field(False, description="Also return rejected setups with reasons")
+
+
+SweepVariable = Literal["altitude_m", "ambient_temp_c", "mass_kg"]
+
+
+class SweepSpec(BaseModel):
+    """Re-run the evaluation for a range of one input; at most 25 values."""
+    variable: SweepVariable = Field(..., description="What to vary: altitude_m, ambient_temp_c or mass_kg")
+    start: float = Field(..., description="First value")
+    stop: float = Field(..., description="Last value (included)")
+    step: float = Field(..., gt=0, description="Step between values")
+    metrics: list[str] = Field(default_factory=lambda: ["hover_throttle_pct", "hover_efficiency_gw", "thrust_to_weight"],
+                               description="Result columns to show per value")

@@ -85,3 +85,60 @@ def test_resolver_matches_real_catalog_spellings(name, model):
 def test_resolver_numbers_do_not_run_into_other_numbers(name, model):
     cat = build_catalog(build_setup(model, "x"))
     assert resolve_setups(cat.setups, [name])["matched"] == []
+
+
+# --- sweep ---
+from app.analysis import sweep  # noqa: E402
+from app.data import load_catalog  # noqa: E402
+from app.engine import select  # noqa: E402
+from app.schema import SweepSpec  # noqa: E402
+
+TEST_CAT = build_catalog(build_setup())
+ALT_0_3000 = SweepSpec(variable="altitude_m", start=0, stop=3000, step=3000)
+
+
+def test_sweep_altitude_hand_calc():
+    # 12 kg quad -> 3000 g/motor. sigma(3000 m, 15 C) = 0.6919 -> table read at 4336 g, power x sigma
+    table = sweep(TEST_CAT, REQ, ALT_0_3000, ["TEST"])["table"]
+    row = table["rows"][0]
+    assert row["hover_throttle_pct@0"] == pytest.approx(60, abs=0.1)
+    assert row["hover_efficiency_gw@0"] == pytest.approx(8.57, abs=0.01)
+    assert row["hover_throttle_pct@3000"] == pytest.approx(86.7, abs=0.1)
+    assert row["hover_efficiency_gw@3000"] == pytest.approx(7.38, abs=0.02)
+    labels = {c["key"]: c["label"] for c in table["columns"]}
+    assert labels["hover_efficiency_gw@3000"] == "Hover efficiency (g/W) @ 3000 m"
+
+
+def test_sweep_out_of_range_cell():
+    # 18 kg quad: 4500 g at 0 m is tested (90%); at 3000 m needs 6504 g > 5000 g tested
+    row = sweep(TEST_CAT, Requirements(mass_kg=18, rotor_count=4), ALT_0_3000, ["TEST"])["table"]["rows"][0]
+    assert row["hover_throttle_pct@0"] == pytest.approx(90, abs=0.1)
+    assert row["hover_throttle_pct@3000"] == "out of range"
+    assert row["thrust_to_weight@3000"] == pytest.approx(20000 * 0.6919 / 18000, abs=0.01)
+
+
+def test_sweep_temperature_and_mass_labels():
+    t = sweep(TEST_CAT, REQ, SweepSpec(variable="ambient_temp_c", start=0, stop=40, step=20), ["TEST"])["table"]
+    assert any(c["label"].endswith("@ 40 °C") for c in t["columns"])
+    m = sweep(TEST_CAT, REQ, SweepSpec(variable="mass_kg", start=8, stop=12, step=4,
+                                       metrics=["hover_power_w"]), ["TEST"])["table"]
+    assert m["rows"][0]["hover_power_w@12"] == pytest.approx(350)
+    assert [c["key"] for c in m["columns"]][-2:] == ["hover_power_w@8", "hover_power_w@12"]
+
+
+def test_sweep_rejects_more_than_25_values():
+    with pytest.raises(ValueError):
+        sweep(TEST_CAT, REQ, SweepSpec(variable="altitude_m", start=0, stop=5000, step=100), ["TEST"])
+
+
+def test_sweep_rejects_unknown_metric():
+    with pytest.raises(ValueError):
+        sweep(TEST_CAT, REQ, SweepSpec(variable="altitude_m", start=0, stop=1000, step=500, metrics=["rpm_x"]), ["TEST"])
+
+
+def test_sweep_defaults_to_top_shortlist():
+    cat = load_catalog()
+    req = Requirements(mass_kg=10, rotor_count=4)
+    table = sweep(cat, req, SweepSpec(variable="altitude_m", start=0, stop=2000, step=1000), None, top_n=5)["table"]
+    top = [r["setup_id"] for r in select(cat, req)["results"][:5]]
+    assert [r["setup_id"] for r in table["rows"]] == top
