@@ -41,6 +41,8 @@ class Requirements(BaseModel):
     coaxial_loss: float = Field(0.15, ge=0, le=0.5,
                                 description="Thrust lost per motor in a coaxial pair vs. isolated test (0.15 = 15%)")
     esc_mass_g: float = Field(0.0, ge=0, description="ESC mass per motor in g (dry mode only)")
+    prop_mass_g: Optional[float] = Field(
+        None, gt=0, description="Mass of one prop in g, used only where the test data has none (dry mode)")
 
     # --- Hover ---
     hover_throttle_target: float = Field(50.0, gt=0, le=100, description="Desired hover throttle %")
@@ -65,8 +67,13 @@ class Requirements(BaseModel):
     max_temp_c: Optional[float] = Field(None, gt=0, description="Max motor operating temperature, °C")
 
     # --- Environment ---
-    altitude_m: float = Field(0.0, ge=-500, le=6000, description="Operating density altitude above sea level, m")
-    ambient_temp_c: float = Field(15.0, ge=-40, le=55, description="Ambient air temperature, °C")
+    altitude_m: float = Field(0.0, ge=-500, le=6000,
+                              description="Site elevation above sea level, m (pressure altitude). For a density "
+                                          "altitude, set ambient_temp_c to the ISA temperature at that altitude.")
+    ambient_temp_c: float = Field(15.0, ge=-40, le=55, description="Actual ambient air temperature, °C")
+    bench_ambient_c: float = Field(25.0, ge=-20, le=50,
+                                   description="Air temperature during the thrust-stand test, °C (assumed 25 if unknown); "
+                                               "hotter air adds the difference to estimated motor temperature")
 
     # --- Endurance ---
     battery_capacity_mah: Optional[float] = Field(None, gt=0,
@@ -75,7 +82,7 @@ class Requirements(BaseModel):
     avionics_power_w: float = Field(15.0, ge=0, description="Non-propulsion power draw (FC, payload, radios), W")
 
     # --- Catalog filters ---
-    include_synthetic: bool = Field(True, description="Include SYNTHETIC test motors")
+    include_synthetic: bool = Field(False, description="Include SYNTHETIC test motors")
     manufacturers: Optional[list[str]] = Field(None, description="Only these manufacturers")
 
     # --- Ranking ---

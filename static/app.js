@@ -3,12 +3,12 @@
 // settings drawer all read from it and write to it; every change re-runs the selection.
 
 const GROUPS = [
-  ["Airframe", ["mass_kg", "mass_mode", "rotor_count", "coaxial", "coaxial_loss", "esc_mass_g"]],
+  ["Airframe", ["mass_kg", "mass_mode", "rotor_count", "coaxial", "coaxial_loss", "esc_mass_g", "prop_mass_g"]],
   ["Hover", ["hover_throttle_target", "hover_throttle_min", "hover_throttle_max", "min_thrust_to_weight"]],
   ["Electrical", ["cells_allowed", "max_hover_current_a", "max_peak_current_a", "max_total_hover_current_a",
                   "respect_motor_rating", "min_hover_efficiency_gw"]],
   ["Size, mass and heat", ["min_prop_diameter_in", "max_prop_diameter_in", "max_motor_mass_g", "max_temp_c"]],
-  ["Environment", ["altitude_m", "ambient_temp_c"]],
+  ["Environment", ["altitude_m", "ambient_temp_c", "bench_ambient_c"]],
   ["Battery and endurance", ["battery_capacity_mah", "battery_usable_fraction", "avionics_power_w"]],
   ["Catalog", ["include_synthetic", "manufacturers"]],
   ["Ranking", ["objective", "weights", "top_n"]],
@@ -16,7 +16,7 @@ const GROUPS = [
 
 const LABELS = {
   mass_kg: "Mass (kg)", mass_mode: "Mass entered is", rotor_count: "Rotors", coaxial: "Coaxial pairs",
-  coaxial_loss: "Coaxial thrust loss (0–0.5)", esc_mass_g: "ESC mass per motor (g)",
+  coaxial_loss: "Coaxial thrust loss (0–0.5)", esc_mass_g: "ESC mass per motor (g)", prop_mass_g: "Prop mass if the data lacks it (g)",
   hover_throttle_target: "Hover throttle target (%)", hover_throttle_min: "Lowest hover throttle (%)",
   hover_throttle_max: "Highest hover throttle (%)", min_thrust_to_weight: "Minimum thrust to weight",
   cells_allowed: "Battery cells", max_hover_current_a: "Max hover current per motor (A)",
@@ -24,7 +24,7 @@ const LABELS = {
   respect_motor_rating: "Stay within each motor's current rating", min_hover_efficiency_gw: "Minimum hover efficiency (g/W)",
   min_prop_diameter_in: "Smallest prop (in)", max_prop_diameter_in: "Largest prop the frame fits (in)",
   max_motor_mass_g: "Heaviest motor (g)", max_temp_c: "Hottest motor temperature (°C)",
-  altitude_m: "Altitude (m)", ambient_temp_c: "Air temperature (°C)",
+  altitude_m: "Altitude (m)", ambient_temp_c: "Air temperature (°C)", bench_ambient_c: "Air temperature on the test stand (°C)",
   battery_capacity_mah: "Battery capacity (mAh)", battery_usable_fraction: "Usable share of battery (0–1)",
   avionics_power_w: "Avionics and payload power (W)", include_synthetic: "Include synthetic test motors",
   manufacturers: "Only these manufacturers", objective: "Pick for", top_n: "Shortlist length",
@@ -38,7 +38,9 @@ const HELP = {
   cells_allowed: "Comma separated, e.g. 6, 12",
   max_peak_current_a: "Checked against full-throttle current.",
   respect_motor_rating: "Rejects setups whose full-throttle current exceeds the motor's rated maximum.",
-  altitude_m: "Thinner air: less thrust, higher hover throttle.",
+  altitude_m: "Site elevation. Thinner air: less thrust, higher hover throttle.",
+  prop_mass_g: "Used only for setups whose test data has no prop mass, when mass excludes motors.",
+  bench_ambient_c: "Hotter air than this adds the difference to the estimated motor temperature.",
   battery_capacity_mah: "Turns on flight-time estimates.",
   include_synthetic: "Generated test data, not real products.",
   manufacturers: "Comma separated",
@@ -48,7 +50,7 @@ const HELP = {
 const SUGGEST = {
   hover_throttle_min: 40, hover_throttle_max: 60, min_thrust_to_weight: 2, cells_allowed: [12],
   max_hover_current_a: 10, max_peak_current_a: 40, max_total_hover_current_a: 60, min_hover_efficiency_gw: 8,
-  min_prop_diameter_in: 10, max_prop_diameter_in: 24, max_motor_mass_g: 400, max_temp_c: 90,
+  min_prop_diameter_in: 10, max_prop_diameter_in: 24, max_motor_mass_g: 400, max_temp_c: 90, prop_mass_g: 50,
   battery_capacity_mah: 16000, manufacturers: ["T-Motor"],
 };
 

@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from app.agent import parse_with_rules  # noqa: E402
 from app.data import Setup, load_catalog  # noqa: E402
-from app.engine import air_density_ratio, evaluate_setup, select  # noqa: E402
+from app.engine import air_density_ratio, evaluate_setup, isa_temp_c, select  # noqa: E402
 from app.schema import Requirements  # noqa: E402
 from repair_legacy_csv import repair  # noqa: E402
 
@@ -165,3 +165,50 @@ def test_unknown_pitch_serialises_as_null():
     r = evaluate_setup(s, Requirements(mass_kg=12, rotor_count=4), sigma=1.0)
     assert r["prop_pitch_in"] is None
     json.dumps(r, allow_nan=False)
+
+
+# --- correctness fixes (2026-12-15 design, step 1) ---
+
+def test_synthetic_hidden_by_default():
+    assert Requirements().include_synthetic is False
+
+
+def test_density_altitude_conversion_matches_isa():
+    assert isa_temp_c(2000) == pytest.approx(2.0)
+    assert air_density_ratio(2000, isa_temp_c(2000)) == pytest.approx(0.8216, abs=0.001)
+
+
+def test_hot_air_raises_estimated_motor_temp():
+    req = Requirements(mass_kg=12, rotor_count=4, ambient_temp_c=40, bench_ambient_c=25, max_temp_c=80)
+    r = evaluate_setup(make_setup(), req, 1.0)          # fixture bench temp_c = 70
+    assert r["est_max_temp_c"] == pytest.approx(85)
+    assert r["max_temp_c"] == pytest.approx(70)          # bench value kept as measured
+    assert any(x["code"] == "temperature" for x in r["reasons"])
+
+
+def test_cool_air_never_lowers_estimated_temp():
+    r = evaluate_setup(make_setup(), Requirements(mass_kg=12, rotor_count=4, ambient_temp_c=0), 1.0)
+    assert r["est_max_temp_c"] == pytest.approx(70)
+
+
+def test_user_prop_mass_fills_gap_only():
+    s = make_setup()
+    s.prop_mass_g = float("nan")
+    req = Requirements(mass_kg=10, rotor_count=4, mass_mode="dry", prop_mass_g=50)
+    r = evaluate_setup(s, req, 1.0)
+    assert r["auw_kg"] == pytest.approx(10 + 4 * (200 + 50) / 1000)
+    assert r["prop_mass_source"] == "user"
+    r2 = evaluate_setup(make_setup(), req, 1.0)
+    assert r2["prop_mass_source"] == "data"             # fixture has 40 g; user value not applied
+    assert r2["auw_kg"] == pytest.approx(10 + 4 * (200 + 40) / 1000)
+
+
+def test_dry_mode_prop_note_is_single(catalog):
+    res = select(catalog, Requirements(mass_kg=10, mass_mode="dry", include_rejected=True))
+    assert sum("prop mass" in n for n in res["notes"]) == 1
+    assert all("prop mass unknown" not in w for r in res["results"] + res["rejected"] for w in r["warnings"])
+
+
+def test_altitude_cooling_note(catalog):
+    res = select(catalog, Requirements(mass_kg=10, altitude_m=2500))
+    assert any("weaker cooling" in n for n in res["notes"])

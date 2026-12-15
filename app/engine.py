@@ -28,6 +28,11 @@ def air_density_ratio(altitude_m: float, temp_c: float) -> float:
     return rho / 1.225
 
 
+def isa_temp_c(altitude_m: float) -> float:
+    """ISA standard temperature at an altitude: used to turn a density altitude into (elevation, temperature)."""
+    return 15.0 - 6.5 * altitude_m / 1000
+
+
 def _nan_to_none(x):
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else x
 
@@ -45,9 +50,13 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
     motor_mass = float(m["mass_g"]) if _nan_to_none(m.get("mass_g")) is not None else float("nan")
     if math.isnan(motor_mass):
         warnings.append("motor mass unknown")
-    if math.isnan(s.prop_mass_g):
-        warnings.append("prop mass unknown")
-    per_rotor_g = np.nansum([motor_mass, s.prop_mass_g]) + req.esc_mass_g
+    if not math.isnan(s.prop_mass_g):
+        prop_mass, prop_mass_source = s.prop_mass_g, "data"
+    elif req.prop_mass_g is not None:
+        prop_mass, prop_mass_source = req.prop_mass_g, "user"
+    else:
+        prop_mass, prop_mass_source = float("nan"), "unknown"
+    per_rotor_g = np.nansum([motor_mass, prop_mass]) + req.esc_mass_g
     propulsion_mass_g = per_rotor_g * n
 
     auw_g = req.mass_kg * 1000 + (propulsion_mass_g if req.mass_mode == "dry" else 0.0)
@@ -83,6 +92,8 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
     if top_throttle < 100:
         warnings.append(f"curve tops out at {top_throttle:.0f}% throttle: max thrust & peak current are underestimated")
     max_temp = float(np.nanmax(c["temp_c"])) if not np.all(np.isnan(c["temp_c"])) else float("nan")
+    # estimate: hotter air than on the bench adds the difference; cooler air is not credited (conservative)
+    est_max_temp = float("nan") if math.isnan(max_temp) else max_temp + max(0.0, req.ambient_temp_c - req.bench_ambient_c)
     voltage = float(np.nanmedian(c["voltage_v"]))
 
     # --- constraints (None = switched off) ---
@@ -118,8 +129,9 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
             warnings.append("max motor mass not checked (mass unknown)")
         elif motor_mass > req.max_motor_mass_g:
             reject("motor_mass", f"motor {motor_mass:.0f} g > max {req.max_motor_mass_g:g} g")
-    if req.max_temp_c is not None and not math.isnan(max_temp) and max_temp > req.max_temp_c:
-        reject("temperature", f"runs {max_temp:.0f} °C > max {req.max_temp_c:g} °C")
+    if req.max_temp_c is not None and not math.isnan(est_max_temp) and est_max_temp > req.max_temp_c:
+        hot = "" if est_max_temp == max_temp else f" (bench {max_temp:.0f} °C + hotter air, estimated)"
+        reject("temperature", f"runs {est_max_temp:.0f} °C{hot} > max {req.max_temp_c:g} °C")
 
     # --- endurance ---
     flight_time = None
@@ -158,6 +170,8 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
         "thrust_to_weight": round(thrust_to_weight, 2),
         "peak_current_a": round(peak_current, 1),
         "max_temp_c": _nan_to_none(max_temp),
+        "est_max_temp_c": _nan_to_none(est_max_temp),
+        "prop_mass_source": prop_mass_source,
         "tested_throttle_min": float(c["throttle_pct"].min()),
         "tested_throttle_max": top_throttle,
         "battery_wh": _round(battery_wh, 0),
@@ -228,7 +242,7 @@ def score_candidates(cands: list[dict], req: Requirements) -> None:
         # unknown motor mass would make propulsion mass look artificially low, so treat it as unknown
         "mass": (w.mass, _normalize([c["propulsion_mass_g"] if c["motor_mass_g"] is not None else None
                                      for c in cands], False)),
-        "temperature": (w.temperature, _normalize([c["max_temp_c"] for c in cands], False)),
+        "temperature": (w.temperature, _normalize([c["est_max_temp_c"] for c in cands], False)),
     }
     total_w = sum(weight for weight, _ in metrics.values()) or 1.0
     for i, c in enumerate(cands):
@@ -254,8 +268,8 @@ def explain(best: dict, req: Requirements) -> str:
     return " ".join(parts)
 
 
-def select(catalog: Catalog, req: Requirements) -> dict:
-    sigma = air_density_ratio(req.altitude_m, req.ambient_temp_c)
+def filter_setups(catalog: Catalog, req: Requirements) -> tuple[list[Setup], int]:
+    """Catalog setups after the synthetic and manufacturer filters, plus how many were excluded."""
     setups = catalog.setups
     excluded = 0
     if not req.include_synthetic:
@@ -267,6 +281,12 @@ def select(catalog: Catalog, req: Requirements) -> dict:
         before = len(setups)
         setups = [s for s in setups if str(s.motor["manufacturer"]).lower() in wanted]
         excluded += before - len(setups)
+    return setups, excluded
+
+
+def select(catalog: Catalog, req: Requirements) -> dict:
+    sigma = air_density_ratio(req.altitude_m, req.ambient_temp_c)
+    setups, excluded = filter_setups(catalog, req)
 
     evaluated = [evaluate_setup(s, req, sigma) for s in setups]
     passed = [e for e in evaluated if e["passed"]]
@@ -284,6 +304,13 @@ def select(catalog: Catalog, req: Requirements) -> dict:
     if current_objective and len({c["cells"] for c in passed}) > 1:
         notes.append("results mix cell counts: higher-voltage setups draw fewer amps for the same power, "
                      "so compare hover power (W) for energy and amps for ESC/wiring sizing")
+    if req.mass_mode == "dry":
+        unknown = sum(e["prop_mass_source"] == "unknown" for e in evaluated)
+        if unknown:
+            notes.append(f"prop mass unknown for {unknown} setups: take-off weight is undercounted; "
+                         f"set prop_mass_g if you know it")
+    if req.altitude_m > 1500:
+        notes.append("estimated motor temperature ignores weaker cooling in thin air")
     if abs(sigma - 1) > 0.02:
         notes.append(f"air density {sigma:.3f}× sea level applied to thrust and power")
 
