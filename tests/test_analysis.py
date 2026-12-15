@@ -142,3 +142,49 @@ def test_sweep_defaults_to_top_shortlist():
     table = sweep(cat, req, SweepSpec(variable="altitude_m", start=0, stop=2000, step=1000), None, top_n=5)["table"]
     top = [r["setup_id"] for r in select(cat, req)["results"][:5]]
     assert [r["setup_id"] for r in table["rows"]] == top
+
+
+# --- max payload ---
+from app.analysis import max_payload  # noqa: E402
+
+
+def _mp(req):
+    return max_payload(TEST_CAT, req, ["TEST"])["table"]["rows"][0]
+
+
+def test_max_payload_tw_binds():
+    row = _mp(Requirements(rotor_count=4))              # min T/W 2.0; max thrust 4 x 5000 g -> 10 kg
+    assert row["max_auw_kg"] == pytest.approx(10.0, abs=0.01)
+    assert row["limited_by"] == "thrust_to_weight"
+    assert row["payload_kg"] is None                    # AUW mode: no dry mass to subtract
+
+
+def test_max_payload_hover_throttle_binds():
+    row = _mp(Requirements(rotor_count=4, min_thrust_to_weight=None, hover_throttle_max=60))   # 3000 g x 4
+    assert row["max_auw_kg"] == pytest.approx(12.0, abs=0.01)
+    assert row["limited_by"] == "hover_throttle"
+
+
+def test_max_payload_ignores_min_hover_throttle():
+    row = _mp(Requirements(rotor_count=4, hover_throttle_min=50))   # too light is not a payload limit
+    assert row["max_auw_kg"] == pytest.approx(10.0, abs=0.01)
+
+
+def test_max_payload_dry_mode_subtracts_dry_and_propulsion():
+    row = _mp(Requirements(rotor_count=4, mass_mode="dry", mass_kg=5))
+    # propulsion 4 x (200 + 40) g = 0.96 kg
+    assert row["payload_kg"] == pytest.approx(10.0 - 5 - 0.96, abs=0.02)
+
+
+def test_max_payload_cannot_lift_itself():
+    # dry 12 kg at 3000 m: max AUW = 20 kg x 0.6919 / 2 = 6.92 kg < 12 kg + propulsion -> payload clamped to 0
+    row = _mp(Requirements(rotor_count=4, mass_mode="dry", mass_kg=12, altitude_m=3000))
+    assert row["max_auw_kg"] == pytest.approx(6.92, abs=0.02)
+    assert row["payload_kg"] == 0
+    assert row["limit_detail"].startswith("cannot lift its own dry mass and propulsion")
+
+
+def test_max_payload_reports_weight_independent_failures_separately():
+    row = _mp(Requirements(rotor_count=4, cells_allowed=[6]))
+    assert row["max_auw_kg"] == pytest.approx(10.0, abs=0.01)
+    assert "12S not in allowed" in row["other_limits"]

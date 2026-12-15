@@ -215,3 +215,79 @@ def sweep(catalog: Catalog, req: Requirements, spec: SweepSpec, names: list[str]
     title = f"{spec.variable.replace('_', ' ')} sweep {values[0]:g} to {values[-1]:g} {unit} at {_conditions_note(req)}"
     table = _table(title, columns, rows, notes, {**req.model_dump(), "sweep": spec.model_dump(), "motors": names or []})
     return {"table": table, "resolved": res["by_name"], "unmatched": res["unmatched"]}
+
+
+# ---------- max payload ----------
+
+# limits that get worse as weight rises; everything else (cells, prop size, ratings, bench temperature)
+# does not depend on weight and is reported separately instead of driving the search
+_WEIGHT_LIMITS = {"thrust_to_weight", "hover_throttle", "hover_current", "total_current", "efficiency", "above_range"}
+PAYLOAD_TOLERANCE_KG = 0.01
+
+
+def _weight_failures(e: dict) -> list[dict]:
+    # hover_throttle fails on both sides; only "too high" is a weight limit
+    return [r for r in e["reasons"] if r["code"] in _WEIGHT_LIMITS
+            and not (r["code"] == "hover_throttle" and "< min" in r["message"])]
+
+
+def _max_auw(setup: Setup, req: Requirements, sigma: float) -> tuple[float, dict | None]:
+    """Largest AUW (kg) passing every weight limit, and the first limit that fails just above it."""
+    def ev(kg):
+        return evaluate_setup(setup, req.model_copy(update={"mass_kg": max(kg, 1e-3), "mass_mode": "auw"}), sigma)
+
+    coax = (1 - req.coaxial_loss) if req.coaxial else 1.0
+    full_thrust_kg = setup.curve["thrust_g"][-1] * sigma * coax * req.rotor_count / 1000
+    lo, hi = 0.0, full_thrust_kg / max(req.min_thrust_to_weight or 1.0, 1.0)
+    if not _weight_failures(ev(hi)):
+        lo = hi
+    else:
+        while hi - lo > PAYLOAD_TOLERANCE_KG / 2:
+            mid = (lo + hi) / 2
+            if _weight_failures(ev(mid)):
+                hi = mid
+            else:
+                lo = mid
+    above = _weight_failures(ev(lo + PAYLOAD_TOLERANCE_KG))
+    return lo, (above[0] if above else None)
+
+
+def max_payload(catalog: Catalog, req: Requirements, names: list[str] | None, top_n: int = 5) -> dict:
+    """Per setup: the heaviest take-off weight that still meets every weight-related limit, and what stops it."""
+    setups, res, notes = _analysis_setups(catalog, req, names, top_n)
+    sigma = _sigma(req)
+    rows = []
+    for s in setups:
+        auw, limit = _max_auw(s, req, sigma)
+        e = evaluate_setup(s, req.model_copy(update={"mass_kg": max(auw, 1e-3), "mass_mode": "auw"}), sigma)
+        detail = limit["message"] if limit else "full thrust of the tested curve"
+        payload = None
+        if req.mass_mode == "dry":
+            payload = auw - req.mass_kg - e["propulsion_mass_g"] / 1000
+            if payload <= 0:
+                detail = (f"cannot lift its own dry mass and propulsion "
+                          f"({req.mass_kg + e['propulsion_mass_g'] / 1000:.2f} kg > {auw:.2f} kg); {detail}")
+                payload = 0
+            else:
+                payload = round(payload, 2)
+        rows.append({"setup_id": s.setup_id, "model": s.motor["model"], "prop": s.prop, "cells": s.cells,
+                     "max_auw_kg": round(auw, 2), "payload_kg": payload,
+                     "hover_throttle_pct": e["hover_throttle_pct"], "hover_current_a": e["hover_current_a"],
+                     "limited_by": limit["code"] if limit else "above_range",
+                     "limit_detail": detail,
+                     "other_limits": "; ".join(r["message"] for r in e["reasons"]
+                                               if r["code"] not in _WEIGHT_LIMITS)})
+    if req.mass_mode != "dry":
+        notes.append("give the weight without motors and props (mass entered is 'dry') to get payload")
+    columns = IDENTITY_COLUMNS + [
+        {"key": "max_auw_kg", "label": "Max take-off weight", "unit": "kg", "estimated": False},
+        {"key": "payload_kg", "label": "Payload", "unit": "kg", "estimated": False},
+        {"key": "hover_throttle_pct", "label": "Hover throttle at max", "unit": "%", "estimated": False},
+        {"key": "hover_current_a", "label": "Hover current at max", "unit": "A", "estimated": False},
+        {"key": "limited_by", "label": "Limited by", "unit": None, "estimated": False},
+        {"key": "limit_detail", "label": "Limit detail", "unit": None, "estimated": False},
+        {"key": "other_limits", "label": "Other limits failed", "unit": None, "estimated": False},
+    ]
+    title = f"Max payload at {req.altitude_m:g} m, {req.ambient_temp_c:g} °C (air density {sigma:.3f}× sea level)"
+    table = _table(title, columns, rows, notes, {**req.model_dump(), "motors": names or []})
+    return {"table": table, "resolved": res["by_name"], "unmatched": res["unmatched"]}
