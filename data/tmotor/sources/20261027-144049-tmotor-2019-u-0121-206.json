@@ -1,0 +1,41 @@
+{
+  "url": "https://uav-en.tmotor.com/2019/u_0121/206.html",
+  "title": "U13 II",
+  "images_used": ["https://en.tmotor.com/uploadfile/2020/0828/20200828052101545.jpg", "https://en.tmotor.com/uploadfile/2020/0828/20200828052101573.jpg", "https://en.tmotor.com/uploadfile/2020/0828/20200828052101250.jpg"],
+  "source_issues": "KV130 table: single 48 V test, temperature 132 C (ambient 24 C, 5 min at 100%). KV65 table: voltage printed per row (measured, ~99 V), efficiency printed to one decimal, props printed as 'G30*10.5' and 'G32*11' without brand; temperatures 97 C and 115 C (10 min at 100%). max_power_w is the spec 'Max. Power' (not labelled 180 s); max_current_a is 'Peak Current (180s)'.",
+  "motors": [
+    {"model": "U13 II KV130", "kv": 130, "mass_g": 990, "mass_note": "weight including cable", "max_current_a": 118, "max_power_w": 5659, "cells_min": 10, "cells_max": 14, "internal_resistance_mohm": 18},
+    {"model": "U13 II KV65", "kv": 65, "mass_g": 975, "mass_note": "weight including cable", "max_current_a": 68, "max_power_w": 6720, "cells_min": 22, "cells_max": 25, "internal_resistance_mohm": 73}
+  ],
+  "rows": [
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 50, "current_a": 20.4, "power_w": 979, "thrust_g": 7700, "rpm": 2612, "efficiency_gw": 7.86, "torque_nm": 3.1, "temp_c": 132},
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 55, "current_a": 30.8, "power_w": 1478, "thrust_g": 10000, "rpm": 3000, "efficiency_gw": 6.76, "torque_nm": 4, "temp_c": 132},
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 60, "current_a": 38.4, "power_w": 1843, "thrust_g": 11500, "rpm": 3215, "efficiency_gw": 6.24, "torque_nm": 4.7, "temp_c": 132},
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 65, "current_a": 46.7, "power_w": 2242, "thrust_g": 13500, "rpm": 3428, "efficiency_gw": 6.02, "torque_nm": 5.5, "temp_c": 132},
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 75, "current_a": 65.4, "power_w": 3139, "thrust_g": 16700, "rpm": 3832, "efficiency_gw": 5.32, "torque_nm": 6.9, "temp_c": 132},
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 85, "current_a": 83.7, "power_w": 4018, "thrust_g": 19700, "rpm": 4164, "efficiency_gw": 4.9, "torque_nm": 8.1, "temp_c": 132},
+    {"model": "U13 II KV130", "prop": "T-MOTOR G32*11“ CF", "voltage_v": 48, "throttle_pct": 100, "current_a": 117.9, "power_w": 5659, "thrust_g": 24300, "rpm": 4609, "efficiency_gw": 4.29, "torque_nm": 10, "temp_c": 132},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.51, "throttle_pct": 40, "current_a": 10.8, "power_w": 1079, "thrust_g": 7975, "rpm": 2679, "efficiency_gw": 7.4, "torque_nm": 3.3, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.47, "throttle_pct": 45, "current_a": 12.5, "power_w": 1243, "thrust_g": 8784, "rpm": 2823, "efficiency_gw": 7.1, "torque_nm": 3.7, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.44, "throttle_pct": 50, "current_a": 14.4, "power_w": 1431, "thrust_g": 9759, "rpm": 2964, "efficiency_gw": 6.8, "torque_nm": 4.1, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.39, "throttle_pct": 55, "current_a": 16.3, "power_w": 1622, "thrust_g": 10896, "rpm": 3106, "efficiency_gw": 6.7, "torque_nm": 4.4, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.33, "throttle_pct": 60, "current_a": 18.5, "power_w": 1838, "thrust_g": 11879, "rpm": 3235, "efficiency_gw": 6.5, "torque_nm": 4.7, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.28, "throttle_pct": 65, "current_a": 21.3, "power_w": 2110, "thrust_g": 13078, "rpm": 3406, "efficiency_gw": 6.2, "torque_nm": 5.0, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.21, "throttle_pct": 70, "current_a": 24.4, "power_w": 2420, "thrust_g": 14500, "rpm": 3571, "efficiency_gw": 6.0, "torque_nm": 5.6, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.11, "throttle_pct": 75, "current_a": 28.3, "power_w": 2809, "thrust_g": 15971, "rpm": 3769, "efficiency_gw": 5.7, "torque_nm": 6.2, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 99.02, "throttle_pct": 80, "current_a": 33.1, "power_w": 3278, "thrust_g": 17675, "rpm": 3964, "efficiency_gw": 5.4, "torque_nm": 7.0, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 98.79, "throttle_pct": 90, "current_a": 44.1, "power_w": 4355, "thrust_g": 21522, "rpm": 4342, "efficiency_gw": 4.9, "torque_nm": 8.5, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G30*10.5", "voltage_v": 98.54, "throttle_pct": 100, "current_a": 54.7, "power_w": 5389, "thrust_g": 24744, "rpm": 4654, "efficiency_gw": 4.6, "torque_nm": 9.7, "temp_c": 97},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.44, "throttle_pct": 40, "current_a": 11.7, "power_w": 1161, "thrust_g": 8585, "rpm": 2485, "efficiency_gw": 7.4, "torque_nm": 3.5, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.4, "throttle_pct": 45, "current_a": 13.8, "power_w": 1374, "thrust_g": 9671, "rpm": 2639, "efficiency_gw": 7.0, "torque_nm": 3.9, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.36, "throttle_pct": 50, "current_a": 16.0, "power_w": 1589, "thrust_g": 10714, "rpm": 2777, "efficiency_gw": 6.7, "torque_nm": 4.3, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.29, "throttle_pct": 55, "current_a": 18.7, "power_w": 1854, "thrust_g": 11871, "rpm": 2922, "efficiency_gw": 6.4, "torque_nm": 4.7, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.23, "throttle_pct": 60, "current_a": 21.4, "power_w": 2125, "thrust_g": 13128, "rpm": 3055, "efficiency_gw": 6.2, "torque_nm": 5.2, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.15, "throttle_pct": 65, "current_a": 25.3, "power_w": 2512, "thrust_g": 14798, "rpm": 3235, "efficiency_gw": 5.9, "torque_nm": 5.9, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 99.06, "throttle_pct": 70, "current_a": 29.8, "power_w": 2955, "thrust_g": 16439, "rpm": 3414, "efficiency_gw": 5.6, "torque_nm": 6.6, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 98.93, "throttle_pct": 75, "current_a": 34.9, "power_w": 3450, "thrust_g": 18380, "rpm": 3596, "efficiency_gw": 5.3, "torque_nm": 7.4, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 98.78, "throttle_pct": 80, "current_a": 42.1, "power_w": 4156, "thrust_g": 20889, "rpm": 3803, "efficiency_gw": 5.0, "torque_nm": 8.3, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 98.53, "throttle_pct": 90, "current_a": 54.7, "power_w": 5392, "thrust_g": 24982, "rpm": 4125, "efficiency_gw": 4.6, "torque_nm": 9.9, "temp_c": 115},
+    {"model": "U13 II KV65", "prop": "G32*11", "voltage_v": 98.22, "throttle_pct": 100, "current_a": 68.5, "power_w": 6727, "thrust_g": 28711, "rpm": 4397, "efficiency_gw": 4.3, "torque_nm": 11.4, "temp_c": 115}
+  ]
+}

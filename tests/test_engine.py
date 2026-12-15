@@ -1,0 +1,167 @@
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from app.agent import parse_with_rules  # noqa: E402
+from app.data import Setup, load_catalog  # noqa: E402
+from app.engine import air_density_ratio, evaluate_setup, select  # noqa: E402
+from app.schema import Requirements  # noqa: E402
+from repair_legacy_csv import repair  # noqa: E402
+
+
+def make_setup(**motor_overrides) -> Setup:
+    """Simple setup: thrust 1000..5000 g across 20..100% throttle."""
+    motor = {"motor_id": "m1", "manufacturer": "Test", "model": "TEST KV100", "kv": 100, "mass_g": 200.0,
+             "max_current_a": 40.0, "synthetic": True, "source": "test"}
+    motor.update(motor_overrides)
+    thr = np.array([20, 40, 60, 80, 100], dtype=float)
+    thrust = np.array([1000, 2000, 3000, 4000, 5000], dtype=float)
+    power = np.array([80, 200, 350, 520, 720], dtype=float)
+    return Setup(setup_id="m1|P|12S", motor=motor, prop='P 20x6"', prop_diameter_in=20, prop_pitch_in=6,
+                 prop_mass_g=40.0, cells=12,
+                 curve={"throttle_pct": thr, "thrust_g": thrust, "power_w": power, "current_a": power / 48,
+                        "rpm": thr * 50, "temp_c": np.full(5, 70.0), "voltage_v": np.full(5, 48.0)})
+
+
+@pytest.fixture(scope="module")
+def catalog():
+    return load_catalog()
+
+
+def test_interpolates_exact_test_point():
+    r = evaluate_setup(make_setup(), Requirements(mass_kg=12, rotor_count=4), sigma=1.0)   # 3000 g/motor
+    assert r["hover_throttle_pct"] == pytest.approx(60)
+    assert r["hover_power_w"] == pytest.approx(350)
+    assert r["hover_efficiency_gw"] == pytest.approx(3000 / 350, abs=0.01)
+    assert r["thrust_to_weight"] == pytest.approx(5000 * 4 / 12000, abs=0.01)
+
+
+def test_dry_mode_adds_propulsion_mass():
+    req = Requirements(mass_kg=10, rotor_count=4, mass_mode="dry", esc_mass_g=60)
+    r = evaluate_setup(make_setup(), req, 1.0)
+    assert r["auw_kg"] == pytest.approx(10 + 4 * (200 + 40 + 60) / 1000)
+
+
+def test_altitude_raises_throttle_and_lowers_max_thrust():
+    assert air_density_ratio(3000, -4.5) == pytest.approx(0.742, abs=0.003)   # ISA at 3000 m
+    sigma = air_density_ratio(3000, 15)   # hot day at altitude: thinner still
+    assert sigma < 0.742
+    req = Requirements(mass_kg=12, rotor_count=4)
+    sea, high = evaluate_setup(make_setup(), req, 1.0), evaluate_setup(make_setup(), req, sigma)
+    assert high["hover_throttle_pct"] > sea["hover_throttle_pct"]
+    assert high["thrust_to_weight"] == pytest.approx(sea["thrust_to_weight"] * sigma, abs=0.01)  # output rounded
+
+
+def test_coaxial_needs_more_curve_thrust():
+    req = Requirements(mass_kg=12, rotor_count=4)
+    plain = evaluate_setup(make_setup(), req, 1.0)
+    coax = evaluate_setup(make_setup(), req.model_copy(update={"coaxial": True, "coaxial_loss": 0.2}), 1.0)
+    assert coax["hover_power_w"] > plain["hover_power_w"]
+    assert coax["hover_efficiency_gw"] < plain["hover_efficiency_gw"]
+
+
+@pytest.mark.parametrize("update,code", [
+    ({"mass_kg": 2}, "below_range"),
+    ({"mass_kg": 30}, "above_range"),
+    ({"min_thrust_to_weight": 3}, "thrust_to_weight"),
+    ({"hover_throttle_max": 50}, "hover_throttle"),
+    ({"max_hover_current_a": 5}, "hover_current"),
+    ({"max_peak_current_a": 10}, "peak_current"),
+    ({"max_prop_diameter_in": 18}, "prop_size"),
+    ({"max_motor_mass_g": 150}, "motor_mass"),
+    ({"max_temp_c": 60}, "temperature"),
+    ({"cells_allowed": [6]}, "cells"),
+    ({"min_hover_efficiency_gw": 12}, "efficiency"),
+])
+def test_each_constraint_rejects_with_reason(update, code):
+    req = Requirements(**{"mass_kg": 12, "rotor_count": 4, "min_thrust_to_weight": None, **update})
+    r = evaluate_setup(make_setup(), req, 1.0)
+    assert not r["passed"]
+    assert code in {x["code"] for x in r["reasons"]}
+
+
+def test_motor_rating_toggle():
+    req = Requirements(mass_kg=12, rotor_count=4, min_thrust_to_weight=None)
+    weak = make_setup(max_current_a=5.0)
+    assert "motor_rating" in {x["code"] for x in evaluate_setup(weak, req, 1.0)["reasons"]}
+    assert evaluate_setup(weak, req.model_copy(update={"respect_motor_rating": False}), 1.0)["passed"]
+
+
+def test_unknown_mass_warns_not_crashes():
+    r = evaluate_setup(make_setup(mass_g=float("nan")), Requirements(mass_kg=12, max_motor_mass_g=100), 1.0)
+    assert "motor mass unknown" in r["warnings"]
+    assert r["motor_mass_g"] is None
+
+
+def test_flight_time():
+    req = Requirements(mass_kg=12, rotor_count=4, battery_capacity_mah=10000, avionics_power_w=0,
+                       battery_usable_fraction=1.0)
+    r = evaluate_setup(make_setup(), req, 1.0)
+    wh = 10 * 12 * 3.7
+    assert r["flight_time_min"] == pytest.approx(wh / (4 * 350) * 60, abs=0.1)
+
+
+def test_catalog_loads_clean(catalog):
+    assert len(catalog.setups) >= 30
+    assert not [i for i in catalog.issues if i["level"] == "error"]
+
+
+def test_objectives_order_results(catalog):
+    base = dict(mass_kg=10, rotor_count=4)
+    by_current = select(catalog, Requirements(**base, objective="min_hover_current"))["results"]
+    currents = [r["hover_current_a"] for r in by_current]
+    assert currents == sorted(currents)
+    by_eff = select(catalog, Requirements(**base, objective="max_hover_efficiency"))["results"]
+    effs = [r["hover_efficiency_gw"] for r in by_eff]
+    assert effs == sorted(effs, reverse=True)
+    fit = select(catalog, Requirements(**base, objective="closest_hover_throttle", hover_throttle_target=50))["results"]
+    gaps = [abs(r["hover_throttle_pct"] - 50) for r in fit]
+    assert gaps == sorted(gaps)
+
+
+def test_synthetic_filter(catalog):
+    res = select(catalog, Requirements(mass_kg=10, include_synthetic=False, include_rejected=True))
+    assert all(not r["synthetic"] for r in res["results"] + res["rejected"])
+    assert res["counts"]["excluded_by_filter"] > 0
+
+
+def test_legacy_repair_undoes_autofill():
+    motors, points = repair(ROOT / "legacy" / "motors_data_original.csv")
+    assert set(motors["model"]) == {"U11 II KV120", "U13 II KV130", "U13 II KV65"}
+    kv65 = points[points.motor_id == "tmotor-u13ii-kv65"]
+    assert set(kv65["prop"]) == {"G30*10.5", "G32*11"}
+    assert len(points) == len(pd.read_csv(ROOT / "legacy" / "motors_data_original.csv"))
+
+
+def test_rule_parser_users_example():
+    fields, _ = parse_with_rules("efficient motor with all up weight of 10kg for a quadcopter, efficient "
+                                 "means low amp, and the 2.5kg per motor be at 50%")
+    assert fields["mass_kg"] == 10 and fields["rotor_count"] == 4
+    assert fields["hover_throttle_target"] == 50
+    assert fields["objective"] == "min_hover_current"
+
+
+def test_rule_parser_per_motor_only():
+    fields, notes = parse_with_rules("hexa, 2kg per motor hovering at 45%, 12S, ESC 40A, frame fits 22 inch props")
+    assert fields["mass_kg"] == 12 and fields["rotor_count"] == 6
+    assert fields["cells_allowed"] == [12] and fields["max_peak_current_a"] == 40
+    assert fields["max_prop_diameter_in"] == 22
+    assert any("per motor" in n for n in notes)
+
+
+def test_unknown_pitch_serialises_as_null():
+    """Props known only by diameter (e.g. MF3016) must not break the JSON response."""
+    import json
+    s = make_setup()
+    s.prop_pitch_in = float("nan")
+    r = evaluate_setup(s, Requirements(mass_kg=12, rotor_count=4), sigma=1.0)
+    assert r["prop_pitch_in"] is None
+    json.dumps(r, allow_nan=False)

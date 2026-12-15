@@ -1,0 +1,41 @@
+{
+  "url": "https://uav-en.tmotor.com/2018/u_1021/174.html",
+  "title": "U12II KV120",
+  "images_used": ["https://en.tmotor.com/uploadfile/2020/0828/20200828052014844.jpg", "https://en.tmotor.com/uploadfile/2020/0828/20200828052014987.jpg", "https://en.tmotor.com/uploadfile/2020/0828/20200828052014439.jpg"],
+  "source_issues": "Page covers two variants: KV120 (tested at 48 V) and KV60 (tested at ~99-100 V; the KV60 table prints a measured voltage on every row, used as voltage_v). KV120 operating temperature 96 C at ambient 24 C (100% throttle, 5 min). KV60 temperatures at 100% throttle for 10 min. Max power is the printed 'Max. Power' (no duration given); max current is 'Peak Current (180s)'. KV60 efficiency is printed with one decimal only.",
+  "motors": [
+    {"model": "U12II KV120", "kv": 120, "mass_g": 778, "mass_note": "weight incl. cable", "max_current_a": 95, "max_power_w": 4560, "cells_min": 10, "cells_max": 14, "internal_resistance_mohm": 22},
+    {"model": "U12II KV60", "kv": 60, "mass_g": 803, "mass_note": "weight incl. cable", "max_current_a": 41, "max_power_w": 4000, "cells_min": 22, "cells_max": 25, "internal_resistance_mohm": 75}
+  ],
+  "rows": [
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 50, "current_a": 14.5, "power_w": 696, "thrust_g": 5500, "rpm": 2548, "efficiency_gw": 7.9, "torque_nm": 1.9, "temp_c": 96},
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 55, "current_a": 22.5, "power_w": 1080, "thrust_g": 7400, "rpm": 2971, "efficiency_gw": 6.85, "torque_nm": 2.7, "temp_c": 96},
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 60, "current_a": 28.3, "power_w": 1358.4, "thrust_g": 8800, "rpm": 3202, "efficiency_gw": 6.48, "torque_nm": 3.2, "temp_c": 96},
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 65, "current_a": 34.6, "power_w": 1660.8, "thrust_g": 10200, "rpm": 3430, "efficiency_gw": 6.14, "torque_nm": 3.8, "temp_c": 96},
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 75, "current_a": 49.2, "power_w": 2361.6, "thrust_g": 13300, "rpm": 3882, "efficiency_gw": 5.63, "torque_nm": 5, "temp_c": 96},
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 85, "current_a": 66.4, "power_w": 3187.2, "thrust_g": 16300, "rpm": 4256, "efficiency_gw": 5.11, "torque_nm": 6.2, "temp_c": 96},
+    {"model": "U12II KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 48, "throttle_pct": 100, "current_a": 94.3, "power_w": 4526.4, "thrust_g": 20400, "rpm": 4742, "efficiency_gw": 4.51, "torque_nm": 7.9, "temp_c": 96},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.57, "throttle_pct": 40, "current_a": 7.5, "power_w": 747, "thrust_g": 5626, "rpm": 2800, "efficiency_gw": 7.5, "torque_nm": 2.0, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.55, "throttle_pct": 45, "current_a": 8.6, "power_w": 852, "thrust_g": 6236, "rpm": 2944, "efficiency_gw": 7.3, "torque_nm": 2.2, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.51, "throttle_pct": 50, "current_a": 9.7, "power_w": 970, "thrust_g": 6840, "rpm": 3086, "efficiency_gw": 7.1, "torque_nm": 2.4, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.48, "throttle_pct": 55, "current_a": 11.1, "power_w": 1102, "thrust_g": 7494, "rpm": 3231, "efficiency_gw": 6.8, "torque_nm": 2.7, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.45, "throttle_pct": 60, "current_a": 12.3, "power_w": 1220, "thrust_g": 8041, "rpm": 3358, "efficiency_gw": 6.6, "torque_nm": 2.9, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.42, "throttle_pct": 65, "current_a": 13.8, "power_w": 1369, "thrust_g": 8758, "rpm": 3495, "efficiency_gw": 6.4, "torque_nm": 3.2, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.38, "throttle_pct": 70, "current_a": 15.4, "power_w": 1528, "thrust_g": 9524, "rpm": 3637, "efficiency_gw": 6.2, "torque_nm": 3.5, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.32, "throttle_pct": 75, "current_a": 17.6, "power_w": 1747, "thrust_g": 10469, "rpm": 3814, "efficiency_gw": 6.0, "torque_nm": 3.9, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.29, "throttle_pct": 80, "current_a": 20.0, "power_w": 1988, "thrust_g": 11560, "rpm": 4009, "efficiency_gw": 5.8, "torque_nm": 4.3, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.14, "throttle_pct": 90, "current_a": 26.6, "power_w": 2636, "thrust_g": 14175, "rpm": 4435, "efficiency_gw": 5.4, "torque_nm": 5.3, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G29*9.5", "voltage_v": 99.01, "throttle_pct": 100, "current_a": 33.5, "power_w": 3313, "thrust_g": 16668, "rpm": 4804, "efficiency_gw": 5.0, "torque_nm": 6.1, "temp_c": 90},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.72, "throttle_pct": 40, "current_a": 7.9, "power_w": 788, "thrust_g": 5990, "rpm": 2670, "efficiency_gw": 7.6, "torque_nm": 2.3, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.7, "throttle_pct": 45, "current_a": 9.1, "power_w": 907, "thrust_g": 6631, "rpm": 2818, "efficiency_gw": 7.3, "torque_nm": 2.5, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.65, "throttle_pct": 50, "current_a": 10.4, "power_w": 1037, "thrust_g": 7289, "rpm": 2958, "efficiency_gw": 7.0, "torque_nm": 2.8, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.63, "throttle_pct": 55, "current_a": 11.8, "power_w": 1179, "thrust_g": 8053, "rpm": 3098, "efficiency_gw": 6.8, "torque_nm": 3.1, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.6, "throttle_pct": 60, "current_a": 13.3, "power_w": 1321, "thrust_g": 8744, "rpm": 3224, "efficiency_gw": 6.6, "torque_nm": 3.3, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.55, "throttle_pct": 65, "current_a": 15.3, "power_w": 1520, "thrust_g": 9657, "rpm": 3382, "efficiency_gw": 6.4, "torque_nm": 3.7, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.5, "throttle_pct": 70, "current_a": 17.4, "power_w": 1736, "thrust_g": 10598, "rpm": 3547, "efficiency_gw": 6.1, "torque_nm": 4.1, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.38, "throttle_pct": 75, "current_a": 20.5, "power_w": 2038, "thrust_g": 11775, "rpm": 3740, "efficiency_gw": 5.8, "torque_nm": 4.6, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.4, "throttle_pct": 80, "current_a": 23.3, "power_w": 2313, "thrust_g": 13186, "rpm": 3946, "efficiency_gw": 5.7, "torque_nm": 5.2, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 99.22, "throttle_pct": 90, "current_a": 31.0, "power_w": 3078, "thrust_g": 16096, "rpm": 4348, "efficiency_gw": 5.2, "torque_nm": 6.3, "temp_c": 107},
+    {"model": "U12II KV60", "prop": "G30*10.5", "voltage_v": 98.99, "throttle_pct": 100, "current_a": 40.4, "power_w": 3997, "thrust_g": 19014, "rpm": 4709, "efficiency_gw": 4.8, "torque_nm": 7.4, "temp_c": 107}
+  ]
+}

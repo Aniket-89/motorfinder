@@ -1,0 +1,40 @@
+{
+  "url": "https://uav-en.tmotor.com/2018/u_0330/8.html",
+  "title": "U15II 80KV",
+  "images_used": ["https://en.tmotor.com/uploadfile/2022/1208/1670470058746777.jpg", "https://en.tmotor.com/uploadfile/2022/1208/1670470058575243.jpg"],
+  "source_issues": "Page covers two variants (KV80 and KV100). U15II KV80 is tested with T-MOTOR G40x13.1CF at both 50 V and 60 V (separate rows per voltage). U15II KV100 max continuous current printed as '/', left null. Weight excluding cables not printed.",
+  "motors": [
+    {"model": "U15II KV80", "kv": 80, "mass_g": 1740, "mass_note": "weight including cables", "max_current_a": 143, "max_power_w": 8580, "cells_min": 12, "cells_max": 24, "internal_resistance_mohm": 17},
+    {"model": "U15II KV100", "kv": 100, "mass_g": 1740, "mass_note": "weight including cables", "max_current_a": null, "max_power_w": 9942, "cells_min": 12, "cells_max": 24, "internal_resistance_mohm": 12}
+  ],
+  "rows": [
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 50, "current_a": 19.9, "power_w": 995, "thrust_g": 8900, "rpm": 1843, "efficiency_gw": 8.94, "torque_nm": 4, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 55, "current_a": 25.9, "power_w": 1295, "thrust_g": 10800, "rpm": 2023, "efficiency_gw": 8.34, "torque_nm": 5, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 60, "current_a": 32.2, "power_w": 1610, "thrust_g": 12700, "rpm": 2180, "efficiency_gw": 7.89, "torque_nm": 5.9, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 65, "current_a": 38.6, "power_w": 1930, "thrust_g": 14600, "rpm": 2313, "efficiency_gw": 7.56, "torque_nm": 6.9, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 75, "current_a": 56.2, "power_w": 2810, "thrust_g": 18900, "rpm": 2615, "efficiency_gw": 6.73, "torque_nm": 9.1, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 85, "current_a": 76.9, "power_w": 3845, "thrust_g": 23100, "rpm": 2876, "efficiency_gw": 6.01, "torque_nm": 11.2, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 100, "current_a": 110.4, "power_w": 5520, "thrust_g": 28900, "rpm": 3193, "efficiency_gw": 5.24, "torque_nm": 14, "temp_c": 65},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 50, "current_a": 24.9, "power_w": 1494, "thrust_g": 12200, "rpm": 2079, "efficiency_gw": 8.17, "torque_nm": 5.8, "temp_c": 110},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 55, "current_a": 32.2, "power_w": 1932, "thrust_g": 14600, "rpm": 2316, "efficiency_gw": 7.56, "torque_nm": 6.9, "temp_c": 110},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 60, "current_a": 39.7, "power_w": 2382, "thrust_g": 16800, "rpm": 2480, "efficiency_gw": 7.05, "torque_nm": 8.1, "temp_c": 110},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 65, "current_a": 47.9, "power_w": 2874, "thrust_g": 19100, "rpm": 2633, "efficiency_gw": 6.65, "torque_nm": 9.2, "temp_c": 110},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 75, "current_a": 74.2, "power_w": 4452, "thrust_g": 25200, "rpm": 2994, "efficiency_gw": 5.66, "torque_nm": 12.1, "temp_c": 110},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 85, "current_a": 98.3, "power_w": 5898, "thrust_g": 29800, "rpm": 3248, "efficiency_gw": 5.05, "torque_nm": 14.5, "temp_c": 110},
+    {"model": "U15II KV80", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 60, "throttle_pct": 100, "current_a": 143, "power_w": 8580, "thrust_g": 36500, "rpm": 3546, "efficiency_gw": 4.25, "torque_nm": 18, "temp_c": 110},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 50, "current_a": 27.6, "power_w": 1656, "thrust_g": 12000, "rpm": 2595, "efficiency_gw": 7.25, "torque_nm": 5.1, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 55, "current_a": 40.2, "power_w": 2412, "thrust_g": 15300, "rpm": 2933, "efficiency_gw": 6.34, "torque_nm": 6.6, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 60, "current_a": 51.3, "power_w": 3078, "thrust_g": 18300, "rpm": 3160, "efficiency_gw": 5.95, "torque_nm": 7.9, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 65, "current_a": 62, "power_w": 3720, "thrust_g": 20700, "rpm": 3345, "efficiency_gw": 5.56, "torque_nm": 9, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 75, "current_a": 86.1, "power_w": 5166, "thrust_g": 25600, "rpm": 3700, "efficiency_gw": 4.96, "torque_nm": 11.4, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 85, "current_a": 115.1, "power_w": 6906, "thrust_g": 30400, "rpm": 3985, "efficiency_gw": 4.4, "torque_nm": 13.9, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G36×11.5CF", "voltage_v": 60, "throttle_pct": 100, "current_a": 165.7, "power_w": 9942, "thrust_g": 37000, "rpm": 4328, "efficiency_gw": 3.72, "torque_nm": 17, "temp_c": 97},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 50, "current_a": 31.3, "power_w": 1565, "thrust_g": 12800, "rpm": 2141, "efficiency_gw": 8.18, "torque_nm": 6.1, "temp_c": 112},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 55, "current_a": 43, "power_w": 2150, "thrust_g": 15500, "rpm": 2370, "efficiency_gw": 7.21, "torque_nm": 7.6, "temp_c": 112},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 60, "current_a": 52.6, "power_w": 2630, "thrust_g": 17800, "rpm": 2515, "efficiency_gw": 6.77, "torque_nm": 8.6, "temp_c": 112},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 65, "current_a": 60.3, "power_w": 3015, "thrust_g": 20300, "rpm": 2628, "efficiency_gw": 6.73, "torque_nm": 9.6, "temp_c": 112},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 75, "current_a": 92.9, "power_w": 4645, "thrust_g": 25300, "rpm": 2986, "efficiency_gw": 5.45, "torque_nm": 12.2, "temp_c": 112},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 85, "current_a": 122.3, "power_w": 6115, "thrust_g": 29800, "rpm": 3198, "efficiency_gw": 4.87, "torque_nm": 14.7, "temp_c": 112},
+    {"model": "U15II KV100", "prop": "T-MOTOR G40x13.1CF", "voltage_v": 50, "throttle_pct": 100, "current_a": 171, "power_w": 8550, "thrust_g": 35500, "rpm": 3473, "efficiency_gw": 4.15, "torque_nm": 17.8, "temp_c": 112}
+  ]
+}

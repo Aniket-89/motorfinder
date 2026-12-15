@@ -1,0 +1,33 @@
+{
+  "url": "https://uav-en.tmotor.com/2021/Antigravity_0119/668.html",
+  "title": "Antigravity MN8017",
+  "images_used": ["https://en.tmotor.com/uploadfile/2024/0125/1706172383745769.jpg", "https://en.tmotor.com/uploadfile/2022/0829/1661766824383389.jpg"],
+  "source_issues": "The operating temperature for the T-MOTOR G30*10.5\" prop is printed as \"HOT\" rather than a number, so temp_c is null for those rows.",
+  "motors": [
+    {"model": "MN8017 KV120", "kv": 120, "mass_g": 453, "mass_note": "weight including cables", "max_current_a": 68.6, "max_power_w": 3180, "cells_min": 12, "cells_max": 12, "internal_resistance_mohm": 45}
+  ],
+  "rows": [
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.69, "throttle_pct": 40, "current_a": 5.12, "power_w": 244, "thrust_g": 2736, "rpm": 1881, "efficiency_gw": 11.21, "torque_nm": 0.92, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.63, "throttle_pct": 45, "current_a": 7.51, "power_w": 358, "thrust_g": 3651, "rpm": 2166, "efficiency_gw": 10.21, "torque_nm": 1.22, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.58, "throttle_pct": 50, "current_a": 9.95, "power_w": 473, "thrust_g": 4546, "rpm": 2401, "efficiency_gw": 9.6, "torque_nm": 1.49, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.52, "throttle_pct": 55, "current_a": 12.87, "power_w": 612, "thrust_g": 5443, "rpm": 2620, "efficiency_gw": 8.9, "torque_nm": 1.79, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.44, "throttle_pct": 60, "current_a": 16.36, "power_w": 776, "thrust_g": 6470, "rpm": 2856, "efficiency_gw": 8.34, "torque_nm": 2.13, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.37, "throttle_pct": 65, "current_a": 20.0, "power_w": 947, "thrust_g": 7403, "rpm": 3049, "efficiency_gw": 7.81, "torque_nm": 2.42, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.29, "throttle_pct": 70, "current_a": 23.68, "power_w": 1120, "thrust_g": 8262, "rpm": 3215, "efficiency_gw": 7.38, "torque_nm": 2.71, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.22, "throttle_pct": 75, "current_a": 27.89, "power_w": 1317, "thrust_g": 9240, "rpm": 3397, "efficiency_gw": 7.01, "torque_nm": 3.03, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.14, "throttle_pct": 80, "current_a": 32.57, "power_w": 1535, "thrust_g": 10308, "rpm": 3571, "efficiency_gw": 6.71, "torque_nm": 3.37, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 46.83, "throttle_pct": 90, "current_a": 44.24, "power_w": 2072, "thrust_g": 12621, "rpm": 3927, "efficiency_gw": 6.09, "torque_nm": 4.13, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 46.53, "throttle_pct": 100, "current_a": 58.28, "power_w": 2711, "thrust_g": 15111, "rpm": 4268, "efficiency_gw": 5.57, "torque_nm": 4.94, "temp_c": 76},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.63, "throttle_pct": 40, "current_a": 5.86, "power_w": 279, "thrust_g": 3098, "rpm": 1846, "efficiency_gw": 11.09, "torque_nm": 1.08, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.43, "throttle_pct": 45, "current_a": 8.11, "power_w": 385, "thrust_g": 3952, "rpm": 2074, "efficiency_gw": 10.28, "torque_nm": 1.37, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.32, "throttle_pct": 50, "current_a": 11.2, "power_w": 530, "thrust_g": 5030, "rpm": 2324, "efficiency_gw": 9.49, "torque_nm": 1.73, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.24, "throttle_pct": 55, "current_a": 14.62, "power_w": 691, "thrust_g": 6075, "rpm": 2543, "efficiency_gw": 8.8, "torque_nm": 2.09, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.24, "throttle_pct": 60, "current_a": 18.57, "power_w": 877, "thrust_g": 7168, "rpm": 2754, "efficiency_gw": 8.17, "torque_nm": 2.47, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.1, "throttle_pct": 65, "current_a": 23.47, "power_w": 1105, "thrust_g": 8389, "rpm": 2970, "efficiency_gw": 7.59, "torque_nm": 2.9, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.01, "throttle_pct": 70, "current_a": 27.9, "power_w": 1312, "thrust_g": 9407, "rpm": 3137, "efficiency_gw": 7.17, "torque_nm": 3.24, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 46.94, "throttle_pct": 75, "current_a": 32.94, "power_w": 1546, "thrust_g": 10518, "rpm": 3309, "efficiency_gw": 6.8, "torque_nm": 3.62, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 46.84, "throttle_pct": 80, "current_a": 38.64, "power_w": 1810, "thrust_g": 11673, "rpm": 3479, "efficiency_gw": 6.45, "torque_nm": 4.02, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 46.63, "throttle_pct": 90, "current_a": 51.6, "power_w": 2406, "thrust_g": 14088, "rpm": 3801, "efficiency_gw": 5.86, "torque_nm": 4.86, "temp_c": null},
+    {"model": "MN8017 KV120", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 46.35, "throttle_pct": 100, "current_a": 68.62, "power_w": 3181, "thrust_g": 16841, "rpm": 4123, "efficiency_gw": 5.29, "torque_nm": 5.8, "temp_c": null}
+  ]
+}

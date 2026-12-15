@@ -1,0 +1,24 @@
+{
+  "url": "https://uav-en.tmotor.com/2018/navigato_0402/50.html",
+  "title": "MN2212",
+  "images_used": ["https://en.tmotor.com/uploadfile/2021/1019/1634612613491636.jpg", "https://en.tmotor.com/uploadfile/2021/1019/1634612613247334.jpg"],
+  "source_issues": "Reports are for MN2212 V2.0. Operating temperature printed as '/' (not given).",
+  "motors": [
+    {"model": "MN2212 V2.0 KV780", "kv": 780, "mass_g": 65, "mass_note": "weight including cables",
+     "max_current_a": 13, "max_power_w": 200, "cells_min": 2, "cells_max": 4, "internal_resistance_mohm": 173},
+    {"model": "MN2212 V2.0 KV920", "kv": 920, "mass_g": 65, "mass_note": "weight including cables",
+     "max_current_a": 15, "max_power_w": 220, "cells_min": 2, "cells_max": 4, "internal_resistance_mohm": 142}
+  ],
+  "rows": [
+    {"model": "MN2212 V2.0 KV780", "prop": "T-MOTOR 9545B", "voltage_v": 14.8, "throttle_pct": 50, "current_a": 2.1, "power_w": 31.08, "thrust_g": 293, "rpm": 4260, "efficiency_gw": 9.43, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV780", "prop": "T-MOTOR 9545B", "voltage_v": 14.8, "throttle_pct": 65, "current_a": 4, "power_w": 59.2, "thrust_g": 476, "rpm": 5300, "efficiency_gw": 8.04, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV780", "prop": "T-MOTOR 9545B", "voltage_v": 14.8, "throttle_pct": 75, "current_a": 5.6, "power_w": 82.88, "thrust_g": 605, "rpm": 5960, "efficiency_gw": 7.30, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV780", "prop": "T-MOTOR 9545B", "voltage_v": 14.8, "throttle_pct": 85, "current_a": 7.4, "power_w": 109.52, "thrust_g": 742, "rpm": 6000, "efficiency_gw": 6.78, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV780", "prop": "T-MOTOR 9545B", "voltage_v": 14.8, "throttle_pct": 100, "current_a": 10.3, "power_w": 152.44, "thrust_g": 918, "rpm": 7350, "efficiency_gw": 6.02, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV920", "prop": "T-MOTOR 9545B", "voltage_v": 11.1, "throttle_pct": 50, "current_a": 1.6, "power_w": 17.76, "thrust_g": 176, "rpm": 4400, "efficiency_gw": 9.91, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV920", "prop": "T-MOTOR 9545B", "voltage_v": 11.1, "throttle_pct": 65, "current_a": 3, "power_w": 33.3, "thrust_g": 289, "rpm": 5500, "efficiency_gw": 8.68, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV920", "prop": "T-MOTOR 9545B", "voltage_v": 11.1, "throttle_pct": 75, "current_a": 4.3, "power_w": 47.73, "thrust_g": 385, "rpm": 6400, "efficiency_gw": 8.07, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV920", "prop": "T-MOTOR 9545B", "voltage_v": 11.1, "throttle_pct": 85, "current_a": 5.8, "power_w": 64.38, "thrust_g": 475, "rpm": 7000, "efficiency_gw": 7.38, "torque_nm": null, "temp_c": null},
+    {"model": "MN2212 V2.0 KV920", "prop": "T-MOTOR 9545B", "voltage_v": 11.1, "throttle_pct": 100, "current_a": 8.1, "power_w": 89.91, "thrust_g": 617, "rpm": 7800, "efficiency_gw": 6.86, "torque_nm": null, "temp_c": null}
+  ]
+}

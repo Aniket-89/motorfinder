@@ -1,0 +1,33 @@
+{
+  "url": "https://uav-en.tmotor.com/2021/navigato_0115/665.html",
+  "title": "MN1018",
+  "images_used": ["https://en.tmotor.com/uploadfile/2021/0803/20210803060334769.jpg", "https://en.tmotor.com/uploadfile/2021/0115/20210115112852580.jpg"],
+  "source_issues": "Voltage is printed per row (measured). Operating temperature is printed as 155°C for G34*11.5 and as 'HOT' (no number) for G36*11.5, so temp_c is null for the G36*11.5 rows. Max current is the printed 'Peak Current (180s)'.",
+  "motors": [
+    {"model": "MN1018 KV72", "kv": 72, "mass_g": 1020, "mass_note": "weight including cables", "max_current_a": 79, "max_power_w": 6888, "cells_min": 12, "cells_max": 24, "internal_resistance_mohm": 38}
+  ],
+  "rows": [
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.69, "throttle_pct": 40, "current_a": 11.84, "power_w": 1050, "thrust_g": 8219, "rpm": 2474, "efficiency_gw": 7.83, "torque_nm": 3.7, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.63, "throttle_pct": 45, "current_a": 14.53, "power_w": 1288, "thrust_g": 9540, "rpm": 2650, "efficiency_gw": 7.41, "torque_nm": 4.17, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.56, "throttle_pct": 50, "current_a": 17.32, "power_w": 1534, "thrust_g": 10683, "rpm": 2817, "efficiency_gw": 6.97, "torque_nm": 4.63, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.48, "throttle_pct": 55, "current_a": 20.91, "power_w": 1850, "thrust_g": 12212, "rpm": 2990, "efficiency_gw": 6.6, "torque_nm": 5.24, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.38, "throttle_pct": 60, "current_a": 24.99, "power_w": 2208, "thrust_g": 13690, "rpm": 3144, "efficiency_gw": 6.2, "torque_nm": 5.85, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.3, "throttle_pct": 65, "current_a": 29.56, "power_w": 2610, "thrust_g": 15389, "rpm": 3340, "efficiency_gw": 5.9, "torque_nm": 6.5, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.19, "throttle_pct": 70, "current_a": 34.66, "power_w": 3057, "thrust_g": 17267, "rpm": 3524, "efficiency_gw": 5.65, "torque_nm": 7.32, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.0, "throttle_pct": 75, "current_a": 41.39, "power_w": 3642, "thrust_g": 19298, "rpm": 3710, "efficiency_gw": 5.31, "torque_nm": 8.16, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 88.0, "throttle_pct": 80, "current_a": 44.96, "power_w": 3956, "thrust_g": 20747, "rpm": 3845, "efficiency_gw": 5.25, "torque_nm": 8.72, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 87.65, "throttle_pct": 90, "current_a": 59.61, "power_w": 5224, "thrust_g": 24973, "rpm": 4212, "efficiency_gw": 4.78, "torque_nm": 10.4, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G34*11.5", "voltage_v": 87.51, "throttle_pct": 100, "current_a": 68.01, "power_w": 5951, "thrust_g": 27434, "rpm": 4404, "efficiency_gw": 4.61, "torque_nm": 11.37, "temp_c": 155},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.67, "throttle_pct": 40, "current_a": 12.61, "power_w": 1118, "thrust_g": 8907, "rpm": 2361, "efficiency_gw": 7.96, "torque_nm": 4.11, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.59, "throttle_pct": 45, "current_a": 15.95, "power_w": 1413, "thrust_g": 10574, "rpm": 2546, "efficiency_gw": 7.49, "torque_nm": 4.76, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.52, "throttle_pct": 50, "current_a": 19.42, "power_w": 1719, "thrust_g": 12141, "rpm": 2721, "efficiency_gw": 7.06, "torque_nm": 5.41, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.42, "throttle_pct": 55, "current_a": 24.29, "power_w": 2148, "thrust_g": 14125, "rpm": 2907, "efficiency_gw": 6.58, "torque_nm": 6.26, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.33, "throttle_pct": 60, "current_a": 28.59, "power_w": 2525, "thrust_g": 15760, "rpm": 3063, "efficiency_gw": 6.24, "torque_nm": 6.98, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.19, "throttle_pct": 65, "current_a": 34.41, "power_w": 3034, "thrust_g": 17644, "rpm": 3215, "efficiency_gw": 5.82, "torque_nm": 7.76, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 88.07, "throttle_pct": 70, "current_a": 41.02, "power_w": 3612, "thrust_g": 19868, "rpm": 3406, "efficiency_gw": 5.5, "torque_nm": 8.76, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 87.91, "throttle_pct": 75, "current_a": 47.69, "power_w": 4193, "thrust_g": 22170, "rpm": 3576, "efficiency_gw": 5.29, "torque_nm": 9.73, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 87.81, "throttle_pct": 80, "current_a": 53.74, "power_w": 4719, "thrust_g": 24049, "rpm": 3708, "efficiency_gw": 5.1, "torque_nm": 10.38, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 87.44, "throttle_pct": 90, "current_a": 68.95, "power_w": 6029, "thrust_g": 28179, "rpm": 3991, "efficiency_gw": 4.67, "torque_nm": 12.08, "temp_c": null},
+    {"model": "MN1018 KV72", "prop": "G36*11.5", "voltage_v": 87.26, "throttle_pct": 100, "current_a": 78.93, "power_w": 6888, "thrust_g": 30808, "rpm": 4174, "efficiency_gw": 4.47, "torque_nm": 13.2, "temp_c": null}
+  ]
+}

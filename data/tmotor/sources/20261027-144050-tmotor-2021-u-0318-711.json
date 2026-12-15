@@ -1,0 +1,33 @@
+{
+  "url": "https://uav-en.tmotor.com/2021/u_0318/711.html",
+  "title": "U8II Lite KV100",
+  "images_used": ["https://en.tmotor.com/uploadfile/2024/0130/1706580621162079.jpg", "https://en.tmotor.com/uploadfile/2021/0318/20210318055925997.jpg"],
+  "source_issues": "Test table labels the motor 'U8II lite-KV100'. Voltage is printed per row (48 V / 47 V); kept as printed. Internal resistance printed only as a range (134-141 mOhm), so internal_resistance_mohm is null. Weight incl. cable printed as 253g / 256g net version; 253 used. Rated voltage 12S (48-52V). Operating temperature measured @100% throttle running 10 min.",
+  "motors": [
+    {"model": "U8II Lite KV100", "kv": 100, "mass_g": 253, "mass_note": "weight incl. cable (256g for net version)", "max_current_a": 31, "max_power_w": 1450, "cells_min": 12, "cells_max": 12, "internal_resistance_mohm": null}
+  ],
+  "rows": [
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 48.0, "throttle_pct": 40, "thrust_g": 2038, "torque_nm": 0.61, "current_a": 3.47, "rpm": 1935, "power_w": 165, "efficiency_gw": 12.33, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 48.0, "throttle_pct": 45, "thrust_g": 2542, "torque_nm": 0.76, "current_a": 4.68, "rpm": 2155, "power_w": 223, "efficiency_gw": 11.42, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 48.0, "throttle_pct": 50, "thrust_g": 3000, "torque_nm": 0.9, "current_a": 5.95, "rpm": 2330, "power_w": 283, "efficiency_gw": 10.6, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 48.0, "throttle_pct": 55, "thrust_g": 3458, "torque_nm": 1.03, "current_a": 7.24, "rpm": 2489, "power_w": 344, "efficiency_gw": 10.05, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 60, "thrust_g": 3956, "torque_nm": 1.17, "current_a": 8.72, "rpm": 2651, "power_w": 414, "efficiency_gw": 9.55, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 65, "thrust_g": 4491, "torque_nm": 1.33, "current_a": 10.43, "rpm": 2808, "power_w": 495, "efficiency_gw": 9.08, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 70, "thrust_g": 4888, "torque_nm": 1.44, "current_a": 11.87, "rpm": 2926, "power_w": 561, "efficiency_gw": 8.72, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 75, "thrust_g": 5442, "torque_nm": 1.61, "current_a": 13.9, "rpm": 3078, "power_w": 656, "efficiency_gw": 8.29, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 80, "thrust_g": 5958, "torque_nm": 1.77, "current_a": 16.05, "rpm": 3220, "power_w": 756, "efficiency_gw": 7.88, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 90, "thrust_g": 7052, "torque_nm": 2.09, "current_a": 20.75, "rpm": 3488, "power_w": 973, "efficiency_gw": 7.25, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G27*8.8", "voltage_v": 47.0, "throttle_pct": 100, "thrust_g": 8442, "torque_nm": 2.51, "current_a": 27.64, "rpm": 3794, "power_w": 1289, "efficiency_gw": 6.55, "temp_c": 60},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 40, "thrust_g": 2260, "torque_nm": 0.72, "current_a": 3.92, "rpm": 1900, "power_w": 186, "efficiency_gw": 12.15, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 45, "thrust_g": 2843, "torque_nm": 0.9, "current_a": 5.43, "rpm": 2120, "power_w": 257, "efficiency_gw": 11.05, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 50, "thrust_g": 3307, "torque_nm": 1.04, "current_a": 6.71, "rpm": 2277, "power_w": 317, "efficiency_gw": 10.43, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 55, "thrust_g": 3787, "torque_nm": 1.18, "current_a": 8.19, "rpm": 2434, "power_w": 387, "efficiency_gw": 9.79, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 60, "thrust_g": 4323, "torque_nm": 1.33, "current_a": 9.87, "rpm": 2586, "power_w": 466, "efficiency_gw": 9.28, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 65, "thrust_g": 4851, "torque_nm": 1.51, "current_a": 11.71, "rpm": 2729, "power_w": 551, "efficiency_gw": 8.81, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 70, "thrust_g": 5396, "torque_nm": 1.67, "current_a": 13.79, "rpm": 2863, "power_w": 647, "efficiency_gw": 8.35, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 75, "thrust_g": 5905, "torque_nm": 1.83, "current_a": 15.72, "rpm": 2991, "power_w": 736, "efficiency_gw": 8.02, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 80, "thrust_g": 6479, "torque_nm": 1.99, "current_a": 17.96, "rpm": 3120, "power_w": 840, "efficiency_gw": 7.71, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 90, "thrust_g": 7663, "torque_nm": 2.35, "current_a": 23.31, "rpm": 3367, "power_w": 1088, "efficiency_gw": 7.04, "temp_c": 71},
+    {"model": "U8II Lite KV100", "prop": "G28*9.2", "voltage_v": 47.0, "throttle_pct": 100, "thrust_g": 9122, "torque_nm": 2.81, "current_a": 31.11, "rpm": 3673, "power_w": 1450, "efficiency_gw": 6.29, "temp_c": 71}
+  ]
+}

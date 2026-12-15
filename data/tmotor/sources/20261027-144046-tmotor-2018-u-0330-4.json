@@ -1,0 +1,26 @@
+{
+  "url": "https://uav-en.tmotor.com/2018/u_0330/4.html",
+  "title": "U5",
+  "images_used": ["https://en.tmotor.com/uploadfile/2020/0805/20200805114445671.jpg"],
+  "motors": [
+    {"model": "U5 KV400", "kv": 400, "mass_g": 195, "mass_note": "weight including cables",
+     "max_current_a": 30, "max_power_w": 850, "cells_min": 3, "cells_max": 8, "internal_resistance_mohm": 116}
+  ],
+  "rows": [
+    {"model": "U5 KV400", "prop": "T-MOTOR 14*4.8CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 3.4, "power_w": 75.48, "thrust_g": 800, "rpm": 4300, "efficiency_gw": 10.60, "temp_c": 45},
+    {"model": "U5 KV400", "prop": "T-MOTOR 14*4.8CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 6.3, "power_w": 139.86, "thrust_g": 1200, "rpm": 5400, "efficiency_gw": 8.58, "temp_c": 45},
+    {"model": "U5 KV400", "prop": "T-MOTOR 14*4.8CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 8.5, "power_w": 188.70, "thrust_g": 1500, "rpm": 5900, "efficiency_gw": 7.95, "temp_c": 45},
+    {"model": "U5 KV400", "prop": "T-MOTOR 14*4.8CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 11.4, "power_w": 253.08, "thrust_g": 1820, "rpm": 6500, "efficiency_gw": 7.19, "temp_c": 45},
+    {"model": "U5 KV400", "prop": "T-MOTOR 14*4.8CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 13.7, "power_w": 304.14, "thrust_g": 2030, "rpm": 6950, "efficiency_gw": 6.67, "temp_c": 45},
+    {"model": "U5 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 4.3, "power_w": 95.46, "thrust_g": 990, "rpm": 4200, "efficiency_gw": 10.37, "temp_c": 50},
+    {"model": "U5 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 7.9, "power_w": 175.38, "thrust_g": 1490, "rpm": 5200, "efficiency_gw": 8.50, "temp_c": 50},
+    {"model": "U5 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 11.6, "power_w": 257.52, "thrust_g": 1900, "rpm": 5700, "efficiency_gw": 7.38, "temp_c": 50},
+    {"model": "U5 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 14.5, "power_w": 321.90, "thrust_g": 2220, "rpm": 6200, "efficiency_gw": 6.90, "temp_c": 50},
+    {"model": "U5 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 17.2, "power_w": 381.84, "thrust_g": 2480, "rpm": 6500, "efficiency_gw": 6.49, "temp_c": 50},
+    {"model": "U5 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 5.2, "power_w": 115.44, "thrust_g": 1200, "rpm": 4050, "efficiency_gw": 10.40, "temp_c": 59},
+    {"model": "U5 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 9.4, "power_w": 208.68, "thrust_g": 1750, "rpm": 4850, "efficiency_gw": 8.39, "temp_c": 59},
+    {"model": "U5 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 13, "power_w": 288.60, "thrust_g": 2120, "rpm": 5400, "efficiency_gw": 7.35, "temp_c": 59},
+    {"model": "U5 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 16.9, "power_w": 375.18, "thrust_g": 2650, "rpm": 5850, "efficiency_gw": 7.06, "temp_c": 59},
+    {"model": "U5 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 20, "power_w": 444.00, "thrust_g": 2850, "rpm": 6250, "efficiency_gw": 6.42, "temp_c": 59}
+  ]
+}

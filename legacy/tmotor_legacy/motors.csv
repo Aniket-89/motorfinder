@@ -1,0 +1,4 @@
+motor_id,manufacturer,model,kv,mass_g,cells_min,cells_max,max_current_a,max_power_w,price_usd,synthetic,source,notes
+tmotor-u11ii-kv120,T-Motor,U11 II KV120,120,,12,12,,,,False,"T-Motor datasheet tables (legacy CSV, repaired autofill damage)",mass/limits not in legacy file - fill from datasheet
+tmotor-u13ii-kv130,T-Motor,U13 II KV130,130,,12,12,,,,False,"T-Motor datasheet tables (legacy CSV, repaired autofill damage)",mass/limits not in legacy file - fill from datasheet
+tmotor-u13ii-kv65,T-Motor,U13 II KV65,65,,24,24,,,,False,"T-Motor datasheet tables (legacy CSV, repaired autofill damage)",mass/limits not in legacy file - fill from datasheet

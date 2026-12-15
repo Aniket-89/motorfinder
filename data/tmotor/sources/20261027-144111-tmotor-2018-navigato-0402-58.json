@@ -1,0 +1,42 @@
+{
+  "url": "https://uav-en.tmotor.com/2018/navigato_0402/58.html",
+  "title": "MN4014",
+  "images_used": ["https://en.tmotor.com/uploadfile/2020/1230/20201230041003355.jpg", "https://en.tmotor.com/uploadfile/2020/1230/20201230041003955.jpg", "https://en.tmotor.com/uploadfile/2020/1230/20201230041003428.jpg", "https://en.tmotor.com/uploadfile/2023/0526/1685069860173861.jpg"],
+  "source_issues": "KV400 load table labels the item 'Antigravity MN4014 KV400' (test report header says MN4014 KV400). Two KV400 rows are misprinted in the source and kept as printed: T-MOTOR 16*5.4CF 65% prints power 14.43 W and efficiency 133.06 g/W with current 11 A (22.2 V x 11 A = 244.2 W; 1920/244.2 = 7.86 g/W); T-MOTOR 17*5.8CF 85% prints current 2.17 A, power 48.17 W, efficiency 64.56 g/W (internally consistent but clearly a decimal slip, likely 21.7 A / 481.74 W / 6.46 g/W). KV400 17*5.8CF operating temperature printed as 88.3.",
+  "motors": [
+    {"model": "MN4014 KV330", "kv": 330, "mass_g": 171, "mass_note": "weight including cables", "max_current_a": 25, "max_power_w": 750, "cells_min": 4, "cells_max": 8, "internal_resistance_mohm": 85},
+    {"model": "MN4014 KV400", "kv": 400, "mass_g": 171, "mass_note": "weight including cables", "max_current_a": 30, "max_power_w": 900, "cells_min": 4, "cells_max": 8, "internal_resistance_mohm": 67}
+  ],
+  "rows": [
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 3.6, "power_w": 79.92, "thrust_g": 830, "rpm": 3900, "efficiency_gw": 10.39, "torque_nm": null, "temp_c": 45},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 5.9, "power_w": 130.98, "thrust_g": 1150, "rpm": 4600, "efficiency_gw": 8.78, "torque_nm": null, "temp_c": 45},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 7.8, "power_w": 173.16, "thrust_g": 1430, "rpm": 5100, "efficiency_gw": 8.26, "torque_nm": null, "temp_c": 45},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 10.1, "power_w": 224.22, "thrust_g": 1690, "rpm": 5600, "efficiency_gw": 7.54, "torque_nm": null, "temp_c": 45},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 11.9, "power_w": 264.18, "thrust_g": 1920, "rpm": 6000, "efficiency_gw": 7.27, "torque_nm": null, "temp_c": 45},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 4.3, "power_w": 95.46, "thrust_g": 950, "rpm": 3700, "efficiency_gw": 9.95, "torque_nm": null, "temp_c": 50},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 7, "power_w": 155.4, "thrust_g": 1420, "rpm": 4400, "efficiency_gw": 9.14, "torque_nm": null, "temp_c": 50},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 9.6, "power_w": 213.12, "thrust_g": 1750, "rpm": 4900, "efficiency_gw": 8.21, "torque_nm": null, "temp_c": 50},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 12.5, "power_w": 277.5, "thrust_g": 2060, "rpm": 5400, "efficiency_gw": 7.42, "torque_nm": null, "temp_c": 50},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 14.7, "power_w": 326.34, "thrust_g": 2390, "rpm": 5600, "efficiency_gw": 7.32, "torque_nm": null, "temp_c": 50},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 4.7, "power_w": 104.34, "thrust_g": 1050, "rpm": 3400, "efficiency_gw": 10.06, "torque_nm": null, "temp_c": 55},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 8, "power_w": 177.6, "thrust_g": 1580, "rpm": 4100, "efficiency_gw": 8.9, "torque_nm": null, "temp_c": 55},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 10.7, "power_w": 237.54, "thrust_g": 1970, "rpm": 4600, "efficiency_gw": 8.29, "torque_nm": null, "temp_c": 55},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 14.4, "power_w": 319.68, "thrust_g": 2300, "rpm": 5100, "efficiency_gw": 7.19, "torque_nm": null, "temp_c": 55},
+    {"model": "MN4014 KV330", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 17, "power_w": 377.4, "thrust_g": 2600, "rpm": 5400, "efficiency_gw": 6.89, "torque_nm": null, "temp_c": 55},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 5.7, "power_w": 126.54, "thrust_g": 1250, "rpm": 4500, "efficiency_gw": 9.88, "torque_nm": null, "temp_c": 46},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 9.1, "power_w": 202.02, "thrust_g": 1630, "rpm": 5200, "efficiency_gw": 8.07, "torque_nm": null, "temp_c": 46},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 12, "power_w": 266.4, "thrust_g": 1950, "rpm": 5800, "efficiency_gw": 7.32, "torque_nm": null, "temp_c": 46},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 15.8, "power_w": 350.76, "thrust_g": 2370, "rpm": 6400, "efficiency_gw": 6.76, "torque_nm": null, "temp_c": 46},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 15*5CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 18.7, "power_w": 415.14, "thrust_g": 2620, "rpm": 6700, "efficiency_gw": 6.31, "torque_nm": null, "temp_c": 46},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 6.4, "power_w": 142.08, "thrust_g": 1410, "rpm": 4200, "efficiency_gw": 9.92, "torque_nm": null, "temp_c": 53},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 11, "power_w": 14.43, "thrust_g": 1920, "rpm": 5000, "efficiency_gw": 133.06, "torque_nm": null, "temp_c": 53, "as_published": true},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 14.6, "power_w": 324.12, "thrust_g": 2380, "rpm": 5500, "efficiency_gw": 7.34, "torque_nm": null, "temp_c": 53},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 19.1, "power_w": 424.02, "thrust_g": 2790, "rpm": 6100, "efficiency_gw": 6.58, "torque_nm": null, "temp_c": 53},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 16*5.4CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 22.5, "power_w": 499.5, "thrust_g": 3020, "rpm": 6300, "efficiency_gw": 6.05, "torque_nm": null, "temp_c": 53},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 50, "current_a": 7.6, "power_w": 168.72, "thrust_g": 1530, "rpm": 4000, "efficiency_gw": 9.07, "torque_nm": null, "temp_c": 88.3},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 65, "current_a": 12.8, "power_w": 284.16, "thrust_g": 2180, "rpm": 4800, "efficiency_gw": 7.67, "torque_nm": null, "temp_c": 88.3},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 75, "current_a": 16.7, "power_w": 370.74, "thrust_g": 2550, "rpm": 5250, "efficiency_gw": 6.88, "torque_nm": null, "temp_c": 88.3},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 85, "current_a": 2.17, "power_w": 48.17, "thrust_g": 3110, "rpm": 5700, "efficiency_gw": 64.56, "torque_nm": null, "temp_c": 88.3, "as_published": true},
+    {"model": "MN4014 KV400", "prop": "T-MOTOR 17*5.8CF", "voltage_v": 22.2, "throttle_pct": 100, "current_a": 25.7, "power_w": 570.54, "thrust_g": 3360, "rpm": 6000, "efficiency_gw": 5.89, "torque_nm": null, "temp_c": 88.3}
+  ]
+}

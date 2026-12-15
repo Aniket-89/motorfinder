@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+data/_cache/
+data/_inbox/
+data/_rejected/
+.superpowers/

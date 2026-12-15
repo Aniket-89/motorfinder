@@ -1,0 +1,32 @@
+{
+  "url": "https://uav-en.tmotor.com/2021/Antigravity_0119/667.html",
+  "title": "Antigravity MN8014",
+  "images_used": ["https://en.tmotor.com/uploadfile/2024/0125/1706172353337752.jpg", "https://en.tmotor.com/uploadfile/2021/1013/20211013052627295.jpg"],
+  "motors": [
+    {"model": "MN8014 KV100", "kv": 100, "mass_g": 392, "mass_note": "weight including cables", "max_current_a": 52, "max_power_w": 2423, "cells_min": 12, "cells_max": 12, "internal_resistance_mohm": 65}
+  ],
+  "rows": [
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.72, "throttle_pct": 40, "current_a": 4.0, "power_w": 191, "thrust_g": 2325, "rpm": 1740, "efficiency_gw": 12.2, "torque_nm": 0.79, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.69, "throttle_pct": 45, "current_a": 5.17, "power_w": 247, "thrust_g": 2831, "rpm": 1910, "efficiency_gw": 11.48, "torque_nm": 0.95, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.66, "throttle_pct": 50, "current_a": 6.8, "power_w": 324, "thrust_g": 3469, "rpm": 2108, "efficiency_gw": 10.7, "torque_nm": 1.16, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.6, "throttle_pct": 55, "current_a": 9.11, "power_w": 434, "thrust_g": 4283, "rpm": 2333, "efficiency_gw": 9.88, "torque_nm": 1.42, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.53, "throttle_pct": 60, "current_a": 11.59, "power_w": 551, "thrust_g": 5136, "rpm": 2552, "efficiency_gw": 9.32, "torque_nm": 1.69, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.47, "throttle_pct": 65, "current_a": 14.76, "power_w": 701, "thrust_g": 6019, "rpm": 2760, "efficiency_gw": 8.59, "torque_nm": 1.99, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.39, "throttle_pct": 70, "current_a": 18.19, "power_w": 862, "thrust_g": 6941, "rpm": 2958, "efficiency_gw": 8.05, "torque_nm": 2.28, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.33, "throttle_pct": 75, "current_a": 21.59, "power_w": 1022, "thrust_g": 7818, "rpm": 3136, "efficiency_gw": 7.65, "torque_nm": 2.56, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 47.25, "throttle_pct": 80, "current_a": 25.48, "power_w": 1204, "thrust_g": 8712, "rpm": 3300, "efficiency_gw": 7.24, "torque_nm": 2.85, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 46.99, "throttle_pct": 90, "current_a": 33.82, "power_w": 1589, "thrust_g": 10536, "rpm": 3603, "efficiency_gw": 6.63, "torque_nm": 3.44, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G29*9.5\"", "voltage_v": 46.77, "throttle_pct": 100, "current_a": 45.68, "power_w": 2136, "thrust_g": 12823, "rpm": 3947, "efficiency_gw": 6.0, "torque_nm": 4.19, "temp_c": 66},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.68, "throttle_pct": 40, "current_a": 4.62, "power_w": 220, "thrust_g": 2720, "rpm": 1725, "efficiency_gw": 12.35, "torque_nm": 0.94, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.63, "throttle_pct": 45, "current_a": 6.01, "power_w": 286, "thrust_g": 3255, "rpm": 1882, "efficiency_gw": 11.37, "torque_nm": 1.12, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.5, "throttle_pct": 50, "current_a": 7.79, "power_w": 370, "thrust_g": 3949, "rpm": 2062, "efficiency_gw": 10.68, "torque_nm": 1.36, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.4, "throttle_pct": 55, "current_a": 10.51, "power_w": 498, "thrust_g": 4858, "rpm": 2278, "efficiency_gw": 9.75, "torque_nm": 1.67, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.29, "throttle_pct": 60, "current_a": 13.57, "power_w": 642, "thrust_g": 5851, "rpm": 2494, "efficiency_gw": 9.12, "torque_nm": 2.01, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.25, "throttle_pct": 65, "current_a": 16.93, "power_w": 800, "thrust_g": 6771, "rpm": 2677, "efficiency_gw": 8.46, "torque_nm": 2.32, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.14, "throttle_pct": 70, "current_a": 20.93, "power_w": 987, "thrust_g": 7798, "rpm": 2865, "efficiency_gw": 7.9, "torque_nm": 2.67, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.07, "throttle_pct": 75, "current_a": 25.04, "power_w": 1179, "thrust_g": 8790, "rpm": 3038, "efficiency_gw": 7.46, "torque_nm": 3.01, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 47.01, "throttle_pct": 80, "current_a": 29.61, "power_w": 1392, "thrust_g": 9815, "rpm": 3198, "efficiency_gw": 7.05, "torque_nm": 3.36, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 46.86, "throttle_pct": 90, "current_a": 39.55, "power_w": 1853, "thrust_g": 11778, "rpm": 3493, "efficiency_gw": 6.36, "torque_nm": 4.04, "temp_c": 92},
+    {"model": "MN8014 KV100", "prop": "T-MOTOR G30*10.5\"", "voltage_v": 46.65, "throttle_pct": 100, "current_a": 51.94, "power_w": 2423, "thrust_g": 13940, "rpm": 3775, "efficiency_gw": 5.75, "torque_nm": 4.79, "temp_c": 92}
+  ]
+}
