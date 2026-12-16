@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "motorfinder"
-version = "0.2.0"
+version = "0.3.0"
 description = "Propulsion calculator on measured motor thrust curves (uav_rag)"
 requires-python = ">=3.11"
 dependencies = ["pandas==3.0.0", "numpy==2.4.2", "pydantic==2.12.5", "python-dotenv>=1.0", "openpyxl==3.1.5"]
