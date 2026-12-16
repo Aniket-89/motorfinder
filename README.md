@@ -74,7 +74,7 @@ calculating by hand, no extrapolating, no guessed motor names).
 
 Make a bundle of only what's needed. It comes from git, so `.env` and its API key are never included:
 ```powershell
-git archive -o uav_rag_cowork.zip HEAD app/__init__.py app/config.py app/data.py app/schema.py app/engine.py app/analysis.py app/export.py data cli.py CLAUDE.md requirements-core.txt tests/conftest.py tests/test_analysis.py tests/test_export.py tests/test_cli.py
+git archive -o uav_rag_cowork.zip HEAD app/__init__.py app/config.py app/data.py app/schema.py app/engine.py app/battery.py app/analysis.py app/export.py data cli.py CLAUDE.md requirements-core.txt tests/conftest.py tests/test_analysis.py tests/test_export.py tests/test_cli.py tests/test_battery.py
 ```
 On the other machine: unzip, then follow **Setup** in `CLAUDE.md` (Python 3.11+, a virtual
 environment, `pip install -r requirements-core.txt`). Then ask Claude in that folder, e.g.
