@@ -14,7 +14,7 @@ import numpy as np
 from pydantic import ValidationError
 
 from .data import Catalog, Setup
-from .engine import air_density_ratio, evaluate_setup, select
+from .engine import battery_mass_notes, air_density_ratio, evaluate_setup, select
 from .schema import Requirements, SweepSpec
 
 IDENTITY_COLUMNS = [
@@ -161,6 +161,7 @@ def lookup(catalog: Catalog, req: Requirements, names: list[str]) -> dict:
     evals = [evaluate_setup(s, req, sigma) for s in setups]
     rows = [_row(e) for e in evals]
     notes += _mass_gap_note(evals, req, "hover throttle, current and power read low")
+    notes += battery_mass_notes(evals, req)
     title = f"{', '.join(names)} at {_conditions_note(req)}"
     table = _table(title, IDENTITY_COLUMNS + METRIC_COLUMNS + STATUS_COLUMNS, rows, notes,
                    {**req.model_dump(), "motors": names})

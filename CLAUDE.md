@@ -71,6 +71,7 @@ Exit code 2 with "Invalid question" or "Can't answer" means the question was wro
 - "Low amps" means `objective: "min_hover_current"`. "Efficient" means `"max_hover_efficiency"`.
   "Endurance" means `"max_flight_time"` (needs `battery_capacity_mah`). "Light" means
   `"min_propulsion_mass"`.
+- Battery chemistry: `battery_chemistry: "liion"` for Li-ion packs (default `lipo`).
 - Prop masses are missing from the T-Motor data. In dry mode the tool says so. Ask for the prop mass
   (`prop_mass_g`) when payload matters.
 
@@ -93,9 +94,12 @@ Sweep metrics: `hover_throttle_pct`, `hover_current_a`, `hover_power_w`, `hover_
 
 ## What the calculator does not model yet
 
-Battery voltage sag, Li-ion packs, thrust-to-weight on a nearly empty battery, motor-out, wind
-margin, forward flight, changing payload (tank emptying). Flight time is hover only, at 3.7 V per
-cell. Say this when it matters to the question. Don't fill the gap with your own estimate.
+Thrust-to-weight on a nearly empty battery, motor-out, wind margin, forward flight, changing
+payload (tank emptying). Flight time is hover only (voltage sag modelled with estimated battery
+constants: generic LiPo or Li-ion voltage curve, default pack resistance, 3.5 V/3.0 V cutoff per cell).
+The battery's own weight is not added to `mass_kg`: the tool estimates it (`battery_mass_est_kg`) and
+warns when it looks too heavy for the take-off weight. Say this when it matters to the question.
+Don't fill the gap with your own estimate.
 
 ## Adding motor data
 

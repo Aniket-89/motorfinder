@@ -102,11 +102,40 @@ def test_unknown_mass_warns_not_crashes():
 
 
 def test_flight_time():
-    req = Requirements(mass_kg=12, rotor_count=4, battery_capacity_mah=10000, avionics_power_w=0,
-                       battery_usable_fraction=1.0)
+    # 12 kg quad -> 3000 g/motor -> 350 W/motor on the test curve -> 1400 W total, 12S 10 Ah LiPo,
+    # default pack resistance 12 x 0.03 / 10 = 0.036 ohm, 80 % usable, no avionics
+    from app.battery import OCV_TABLES, hover_endurance
+    req = Requirements(mass_kg=12, rotor_count=4, battery_capacity_mah=10000, avionics_power_w=0)
     r = evaluate_setup(make_setup(), req, 1.0)
-    wh = 10 * 12 * 3.7
-    assert r["flight_time_min"] == pytest.approx(wh / (4 * 350) * 60, abs=0.1)
+    expected = hover_endurance(1400.0, "lipo", 12, 10000, 0.8, r_ohm=0.036)
+    assert r["flight_time_min"] == pytest.approx(expected["flight_time_min"], abs=0.1)
+    # sag costs time: below the no-sag energy bound (OCV integrated over 20-100 % charge)
+    grid = np.linspace(0.2, 1, 2001)
+    v = np.interp(grid, *OCV_TABLES["lipo"]) * 12
+    no_sag_min = 10 * float(np.sum((v[1:] + v[:-1]) / 2 * np.diff(grid))) / 1400 * 60
+    assert 0.9 * no_sag_min < r["flight_time_min"] < no_sag_min
+    assert r["flight_end_reason"] == "cutoff"           # OCV at 20 % is 3.583 V/cell: loaded voltage reaches 42 V first
+    assert r["battery_mass_est_kg"] == pytest.approx(10 * 12 * 3.7 / 150, abs=0.01)
+
+
+def test_liion_chemistry_changes_flight_time():
+    base = dict(mass_kg=12, rotor_count=4, battery_capacity_mah=10000, battery_usable_fraction=1.0)   # at 80 % both round to 15.0 min
+    lipo = evaluate_setup(make_setup(), Requirements(**base), 1.0)
+    liion = evaluate_setup(make_setup(), Requirements(**base, battery_chemistry="liion"), 1.0)
+    assert liion["flight_time_min"] != lipo["flight_time_min"]
+    assert liion["battery_mass_est_kg"] < lipo["battery_mass_est_kg"]
+
+
+def test_battery_mass_note_over_take_off_weight():
+    from app.engine import battery_mass_notes
+    req = Requirements(mass_kg=10, rotor_count=4, battery_capacity_mah=80000)
+    r = evaluate_setup(make_setup(), req, 1.0)          # 12S 80 Ah LiPo ~ 23.7 kg estimated
+    notes = battery_mass_notes([r], req)
+    assert any("heavier than the whole take-off weight" in n for n in notes)
+    half = Requirements(mass_kg=10, rotor_count=4, battery_capacity_mah=20000)   # ~5.9 kg
+    assert any("over half the take-off weight" in n for n in battery_mass_notes([evaluate_setup(make_setup(), half, 1.0)], half))
+    assert battery_mass_notes([evaluate_setup(make_setup(), Requirements(mass_kg=10, rotor_count=4), 1.0)],
+                              Requirements(mass_kg=10, rotor_count=4)) == []
 
 
 def test_catalog_loads_clean(catalog):
@@ -267,3 +296,25 @@ def test_rules_temperature_goes_to_the_right_field(text, ambient, max_temp):
     out = parse_with_rules(text)[0]
     assert out.get("ambient_temp_c") == ambient
     assert out.get("max_temp_c") == max_temp
+
+
+def test_operating_point_matches_evaluate_setup():
+    from conftest import build_setup
+    from app.engine import operating_point
+    s = build_setup()
+    sigma = air_density_ratio(2000, 15)
+    r = evaluate_setup(s, Requirements(mass_kg=10, rotor_count=4), sigma)
+    op = operating_point(s, 2500.0, sigma)
+    assert op["status"] == "ok"
+    assert op["throttle_pct"] == pytest.approx(r["hover_throttle_pct"], abs=0.05)
+    assert op["current_a"] == pytest.approx(r["hover_current_a"], abs=0.05)
+    assert op["power_w"] == pytest.approx(r["hover_power_w"], abs=0.05)
+    assert op["test_voltage_v"] == 48.0
+
+
+def test_operating_point_out_of_range():
+    from conftest import build_setup
+    from app.engine import operating_point
+    op = operating_point(build_setup(), 500.0, 1.0)
+    assert op["status"] == "below_range" and op["throttle_pct"] is None and op["power_w"] is None
+    assert operating_point(build_setup(), 6000.0, 1.0)["status"] == "above_range"

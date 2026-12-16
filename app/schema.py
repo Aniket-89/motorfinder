@@ -78,7 +78,9 @@ class Requirements(BaseModel):
     # --- Endurance ---
     battery_capacity_mah: Optional[float] = Field(None, gt=0,
                                                   description="Battery capacity, mAh (pack voltage taken from each setup's cell count)")
-    battery_usable_fraction: float = Field(0.8, gt=0, le=1, description="Usable share of battery energy")
+    battery_chemistry: Literal["lipo", "liion"] = Field("lipo", description="Battery chemistry: lipo or liion "
+                                                         "(sets the voltage curve, sag and mass estimate)")
+    battery_usable_fraction: float = Field(0.8, gt=0, le=1, description="Usable share of battery capacity")
     avionics_power_w: float = Field(15.0, ge=0, description="Non-propulsion power draw (FC, payload, radios), W")
 
     # --- Catalog filters ---

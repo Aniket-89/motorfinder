@@ -108,7 +108,7 @@ checkbox is unticked is off.
 | Electrical | allowed cells, max hover A/motor, ESC limit A, max total hover A, respect motor rating, min g/W |
 | Physical | prop diameter range, max motor mass, max temperature |
 | Environment | altitude, ambient temperature |
-| Endurance | battery mAh, usable fraction, avionics W → flight time |
+| Endurance | battery mAh, chemistry (LiPo/Li-ion), usable fraction, avionics W → hover flight time with voltage sag (estimated battery constants), battery mass estimate |
 | Ranking | objective (weighted, min current, max g/W, min power, max flight time, min mass, max T/W, closest throttle) + weights |
 
 ## Data

@@ -15,10 +15,10 @@ from collections import Counter
 
 import numpy as np
 
+from . import battery
 from .data import Catalog, Setup
 from .schema import Requirements
 
-LIPO_NOMINAL_V_PER_CELL = 3.7
 
 
 def air_density_ratio(altitude_m: float, temp_c: float) -> float:
@@ -35,6 +35,29 @@ def isa_temp_c(altitude_m: float) -> float:
 
 def _nan_to_none(x):
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else x
+
+
+def operating_point(s: Setup, thrust_g: float, sigma: float) -> dict:
+    """One motor's operating point at a thrust, from the measured sea-level curve (never extrapolated).
+
+    Density: thrust T at density ratio sigma is the sea-level point T/sigma, with current and power x sigma.
+    Outside the tested range the numbers are None and status says which side.
+    """
+    c = s.curve
+    T = c["thrust_g"]
+    curve_thrust_g = thrust_g / sigma
+    out = {"status": "ok", "curve_thrust_g": curve_thrust_g, "throttle_pct": None, "current_a": None,
+           "power_w": None, "rpm": None, "test_voltage_v": float(np.nanmedian(c["voltage_v"]))}
+    if curve_thrust_g < T[0]:
+        out["status"] = "below_range"
+    elif curve_thrust_g > T[-1]:
+        out["status"] = "above_range"
+    else:
+        out.update(throttle_pct=float(np.interp(curve_thrust_g, T, c["throttle_pct"])),
+                   current_a=sigma * float(np.interp(curve_thrust_g, T, c["current_a"])),
+                   power_w=sigma * float(np.interp(curve_thrust_g, T, c["power_w"])),
+                   rpm=float(np.interp(curve_thrust_g, T, c["rpm"])))
+    return out
 
 
 def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
@@ -66,22 +89,17 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
 
     c = s.curve
     T = c["thrust_g"]
+    op = operating_point(s, hover_thrust_g / coax_factor, sigma)
     hover = {"throttle_pct": None, "current_a": None, "power_w": None, "rpm": None, "efficiency_gw": None}
-    if curve_thrust_g < T[0]:
+    if op["status"] == "below_range":
         reject("below_range", f"hover needs {curve_thrust_g:.0f} g/motor, below lowest tested point "
                               f"{T[0]:.0f} g @ {c['throttle_pct'][0]:.0f}% (motor oversized)")
-    elif curve_thrust_g > T[-1]:
+    elif op["status"] == "above_range":
         reject("above_range", f"hover needs {curve_thrust_g:.0f} g/motor, above max tested {T[-1]:.0f} g "
                               f"(motor too small)")
     else:
-        power = sigma * float(np.interp(curve_thrust_g, T, c["power_w"]))
-        hover = {
-            "throttle_pct": float(np.interp(curve_thrust_g, T, c["throttle_pct"])),
-            "current_a": sigma * float(np.interp(curve_thrust_g, T, c["current_a"])),
-            "power_w": power,
-            "rpm": float(np.interp(curve_thrust_g, T, c["rpm"])),
-            "efficiency_gw": hover_thrust_g / power,
-        }
+        hover = {k: op[k] for k in ("throttle_pct", "current_a", "power_w", "rpm")}
+        hover["efficiency_gw"] = hover_thrust_g / op["power_w"]
 
     # --- full-throttle envelope ---
     max_thrust_total_g = T[-1] * sigma * coax_factor * n
@@ -133,14 +151,18 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
         hot = "" if est_max_temp == max_temp else f" (bench {max_temp:.0f} °C + hotter air, estimated)"
         reject("temperature", f"runs {est_max_temp:.0f} °C{hot} > max {req.max_temp_c:g} °C")
 
-    # --- endurance ---
-    flight_time = None
+    # --- endurance (constant power, voltage sag; battery constants are estimates, see app/battery.py) ---
+    flight_time = flight_end = battery_mass_kg = None
     total_hover_power = hover["power_w"] * n if hover["power_w"] is not None else None
     battery_wh = None
     if req.battery_capacity_mah:
-        battery_wh = req.battery_capacity_mah / 1000 * s.cells * LIPO_NOMINAL_V_PER_CELL
+        chem = req.battery_chemistry
+        battery_wh = req.battery_capacity_mah / 1000 * s.cells * battery.NOMINAL_V_PER_CELL[chem]
+        battery_mass_kg = battery.estimate_mass_g(chem, s.cells, req.battery_capacity_mah) / 1000
         if total_hover_power is not None:
-            flight_time = battery_wh * req.battery_usable_fraction / (total_hover_power + req.avionics_power_w) * 60
+            e = battery.hover_endurance(total_hover_power + req.avionics_power_w, chem, s.cells,
+                                        req.battery_capacity_mah, req.battery_usable_fraction)
+            flight_time, flight_end = e["flight_time_min"], e["end_reason"]
 
     return {
         "setup_id": s.setup_id,
@@ -176,6 +198,8 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
         "tested_throttle_max": top_throttle,
         "battery_wh": _round(battery_wh, 0),
         "flight_time_min": _round(flight_time, 1),
+        "flight_end_reason": flight_end,
+        "battery_mass_est_kg": _round(battery_mass_kg, 2),
         "passed": not reasons,
         "reasons": reasons,
         "warnings": warnings,
@@ -268,6 +292,22 @@ def explain(best: dict, req: Requirements) -> str:
     return " ".join(parts)
 
 
+def battery_mass_notes(results: list[dict], req: Requirements) -> list[str]:
+    """Flag an estimated battery mass that is implausible for the take-off weight (worst shown setup)."""
+    shares = [(r["battery_mass_est_kg"], r["auw_kg"]) for r in results
+              if r.get("battery_mass_est_kg") is not None and r.get("auw_kg")]
+    if not shares:
+        return []
+    mass, auw = max(shares, key=lambda x: x[0] / x[1])
+    if mass > auw:
+        return [f"estimated battery mass {mass:.1f} kg is heavier than the whole take-off weight ({auw:g} kg): "
+                f"check the capacity (battery mass estimated from {req.battery_chemistry} energy density)"]
+    if mass > auw / 2:
+        return [f"estimated battery mass {mass:.1f} kg is over half the take-off weight ({auw:g} kg) "
+                f"(estimated from {req.battery_chemistry} energy density)"]
+    return []
+
+
 def filter_setups(catalog: Catalog, req: Requirements) -> tuple[list[Setup], int]:
     """Catalog setups after the synthetic and manufacturer filters, plus how many were excluded."""
     setups = catalog.setups
@@ -313,6 +353,7 @@ def select(catalog: Catalog, req: Requirements) -> dict:
         notes.append("estimated motor temperature ignores weaker cooling in thin air")
     if abs(sigma - 1) > 0.02:
         notes.append(f"air density {sigma:.3f}× sea level applied to thrust and power")
+    notes += battery_mass_notes(passed[: req.top_n], req)
 
     return {
         "air_density_ratio": round(sigma, 4),
