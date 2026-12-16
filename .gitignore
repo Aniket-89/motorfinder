@@ -6,3 +6,4 @@ data/_cache/
 data/_inbox/
 data/_rejected/
 .superpowers/
+*.egg-info/

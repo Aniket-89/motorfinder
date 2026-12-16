@@ -37,6 +37,29 @@ def _nan_to_none(x):
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else x
 
 
+def operating_point(s: Setup, thrust_g: float, sigma: float) -> dict:
+    """One motor's operating point at a thrust, from the measured sea-level curve (never extrapolated).
+
+    Density: thrust T at density ratio sigma is the sea-level point T/sigma, with current and power x sigma.
+    Outside the tested range the numbers are None and status says which side.
+    """
+    c = s.curve
+    T = c["thrust_g"]
+    curve_thrust_g = thrust_g / sigma
+    out = {"status": "ok", "curve_thrust_g": curve_thrust_g, "throttle_pct": None, "current_a": None,
+           "power_w": None, "rpm": None, "test_voltage_v": float(np.nanmedian(c["voltage_v"]))}
+    if curve_thrust_g < T[0]:
+        out["status"] = "below_range"
+    elif curve_thrust_g > T[-1]:
+        out["status"] = "above_range"
+    else:
+        out.update(throttle_pct=float(np.interp(curve_thrust_g, T, c["throttle_pct"])),
+                   current_a=sigma * float(np.interp(curve_thrust_g, T, c["current_a"])),
+                   power_w=sigma * float(np.interp(curve_thrust_g, T, c["power_w"])),
+                   rpm=float(np.interp(curve_thrust_g, T, c["rpm"])))
+    return out
+
+
 def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
     reasons: list[dict] = []
     warnings: list[str] = []
@@ -66,22 +89,17 @@ def evaluate_setup(s: Setup, req: Requirements, sigma: float) -> dict:
 
     c = s.curve
     T = c["thrust_g"]
+    op = operating_point(s, hover_thrust_g / coax_factor, sigma)
     hover = {"throttle_pct": None, "current_a": None, "power_w": None, "rpm": None, "efficiency_gw": None}
-    if curve_thrust_g < T[0]:
+    if op["status"] == "below_range":
         reject("below_range", f"hover needs {curve_thrust_g:.0f} g/motor, below lowest tested point "
                               f"{T[0]:.0f} g @ {c['throttle_pct'][0]:.0f}% (motor oversized)")
-    elif curve_thrust_g > T[-1]:
+    elif op["status"] == "above_range":
         reject("above_range", f"hover needs {curve_thrust_g:.0f} g/motor, above max tested {T[-1]:.0f} g "
                               f"(motor too small)")
     else:
-        power = sigma * float(np.interp(curve_thrust_g, T, c["power_w"]))
-        hover = {
-            "throttle_pct": float(np.interp(curve_thrust_g, T, c["throttle_pct"])),
-            "current_a": sigma * float(np.interp(curve_thrust_g, T, c["current_a"])),
-            "power_w": power,
-            "rpm": float(np.interp(curve_thrust_g, T, c["rpm"])),
-            "efficiency_gw": hover_thrust_g / power,
-        }
+        hover = {k: op[k] for k in ("throttle_pct", "current_a", "power_w", "rpm")}
+        hover["efficiency_gw"] = hover_thrust_g / op["power_w"]
 
     # --- full-throttle envelope ---
     max_thrust_total_g = T[-1] * sigma * coax_factor * n

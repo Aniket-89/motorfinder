@@ -267,3 +267,25 @@ def test_rules_temperature_goes_to_the_right_field(text, ambient, max_temp):
     out = parse_with_rules(text)[0]
     assert out.get("ambient_temp_c") == ambient
     assert out.get("max_temp_c") == max_temp
+
+
+def test_operating_point_matches_evaluate_setup():
+    from conftest import build_setup
+    from app.engine import operating_point
+    s = build_setup()
+    sigma = air_density_ratio(2000, 15)
+    r = evaluate_setup(s, Requirements(mass_kg=10, rotor_count=4), sigma)
+    op = operating_point(s, 2500.0, sigma)
+    assert op["status"] == "ok"
+    assert op["throttle_pct"] == pytest.approx(r["hover_throttle_pct"], abs=0.05)
+    assert op["current_a"] == pytest.approx(r["hover_current_a"], abs=0.05)
+    assert op["power_w"] == pytest.approx(r["hover_power_w"], abs=0.05)
+    assert op["test_voltage_v"] == 48.0
+
+
+def test_operating_point_out_of_range():
+    from conftest import build_setup
+    from app.engine import operating_point
+    op = operating_point(build_setup(), 500.0, 1.0)
+    assert op["status"] == "below_range" and op["throttle_pct"] is None and op["power_w"] is None
+    assert operating_point(build_setup(), 6000.0, 1.0)["status"] == "above_range"
